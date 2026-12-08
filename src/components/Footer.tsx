@@ -73,7 +73,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} LandedLedger. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} LandLedger Corp (LandedLedger). All rights reserved.</p>
           <p>
             Calculations are financial estimates for internal planning. Verify official
             HTS classifications and duty assessments with a licensed customs broker.

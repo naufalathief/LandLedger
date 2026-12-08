@@ -119,6 +119,7 @@ export function PricingClient() {
 
   const currentPlan = statusData?.currentPlan ?? "free";
   const billingMode = statusData?.billing.mode ?? "unconfigured";
+  const isLiveBilling = billingMode === "live";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
@@ -288,16 +289,28 @@ export function PricingClient() {
           </div>
           <button
             type="button"
-            disabled={loadingPlan === "pro" || currentPlan === "pro"}
+            disabled={!isLiveBilling || loadingPlan === "pro" || currentPlan === "pro"}
             onClick={() => handleCheckout("pro")}
-            className="mt-8 w-full rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            title={
+              !isLiveBilling
+                ? "Paid checkout is disabled while live Paddle billing setup is in progress."
+                : undefined
+            }
+            className="mt-8 w-full rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
           >
             {currentPlan === "pro"
               ? "Current Active Plan"
-              : loadingPlan === "pro"
-                ? "Starting Checkout..."
-                : "Upgrade to Pro"}
+              : !isLiveBilling
+                ? "Billing Setup in Progress"
+                : loadingPlan === "pro"
+                  ? "Starting Checkout..."
+                  : "Upgrade to Pro"}
           </button>
+          {!isLiveBilling && currentPlan !== "pro" && (
+            <p className="mt-2 text-center text-[11px] text-slate-500">
+              Live checkout is disabled until Paddle merchant activation completes.
+            </p>
+          )}
         </div>
 
         {/* Brand */}
@@ -332,16 +345,28 @@ export function PricingClient() {
           </div>
           <button
             type="button"
-            disabled={loadingPlan === "brand" || currentPlan === "brand"}
+            disabled={!isLiveBilling || loadingPlan === "brand" || currentPlan === "brand"}
             onClick={() => handleCheckout("brand")}
-            className="mt-8 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            title={
+              !isLiveBilling
+                ? "Paid checkout is disabled while live Paddle billing setup is in progress."
+                : undefined
+            }
+            className="mt-8 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
           >
             {currentPlan === "brand"
               ? "Current Active Plan"
-              : loadingPlan === "brand"
-                ? "Starting Checkout..."
-                : "Upgrade to Brand"}
+              : !isLiveBilling
+                ? "Billing Setup in Progress"
+                : loadingPlan === "brand"
+                  ? "Starting Checkout..."
+                  : "Upgrade to Brand"}
           </button>
+          {!isLiveBilling && currentPlan !== "brand" && (
+            <p className="mt-2 text-center text-[11px] text-slate-500">
+              Live checkout is disabled until Paddle merchant activation completes.
+            </p>
+          )}
         </div>
       </div>
 

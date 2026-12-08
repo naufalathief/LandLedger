@@ -67,8 +67,12 @@ export interface SkuCalculationResult {
   totalSkuLandedCost: number;
   retailPrice: number;
   paymentFeePerUnit: number;
+  effectiveReturnRatePct: number;
   returnLossPerUnit: number;
+  fulfillmentFeePerUnit: number;
+  shippingSubsidyPerUnit: number;
   fulfillmentAndShippingPerUnit: number;
+  blendedCacPerUnit: number;
   grossProfitPerUnit: number;
   grossMarginPct: number;
   contributionBeforeCacPerUnit: number;
@@ -291,8 +295,12 @@ export function calculateShipment(
       totalSkuLandedCost,
       retailPrice,
       paymentFeePerUnit,
+      effectiveReturnRatePct,
       returnLossPerUnit,
+      fulfillmentFeePerUnit: fulfillmentFee,
+      shippingSubsidyPerUnit: shippingSubsidy,
       fulfillmentAndShippingPerUnit,
+      blendedCacPerUnit: blendedCac,
       grossProfitPerUnit,
       grossMarginPct,
       contributionBeforeCacPerUnit,

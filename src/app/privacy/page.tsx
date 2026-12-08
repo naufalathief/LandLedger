@@ -14,7 +14,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Last updated: December 7, 2026 · Reflects actual LandedLedger V1 data practices.
+            Last updated: December 8, 2026 · Operated by LandLedger Corp
           </p>
         </div>
 

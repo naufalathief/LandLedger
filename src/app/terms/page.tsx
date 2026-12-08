@@ -14,7 +14,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Last updated: December 7, 2026 · Replace placeholder operator details before public commercial launch.
+            Last updated: December 8, 2026 · Operated by LandLedger Corp
           </p>
         </div>
 

@@ -34,6 +34,61 @@ describe("LandedLedger Calculation Engine", () => {
     }
   });
 
+  it("reconciles Total Landed Cost exactly with FOB + Logistics + Duty + Shrinkage (zero unexplained drift)", () => {
+    const result = calculateShipment(SAMPLE_SHIPMENT, DEFAULT_SCENARIO);
+
+    const breakdownSum =
+      result.totalFactoryCost +
+      result.totalSharedLogisticsCost +
+      result.totalDutiesCost +
+      result.totalShrinkageCost;
+
+    expect(result.totalFactoryCost).toBeCloseTo(7870.0, 2);
+    expect(result.totalSharedLogisticsCost).toBeCloseTo(4880.0, 2);
+    expect(result.totalDutiesCost).toBeCloseTo(1081.2, 2);
+    expect(result.totalShrinkageCost).toBeCloseTo(226.95, 2);
+    expect(result.totalLandedCost).toBeCloseTo(14058.15, 2);
+    expect(Math.abs(result.totalLandedCost - breakdownSum)).toBeLessThan(0.0001);
+  });
+
+  it("reconciles Net Profit / Unit exactly with Retail Price minus all itemized costs (including HC-CARAFE-64 regression)", () => {
+    const result = calculateShipment(SAMPLE_SHIPMENT, DEFAULT_SCENARIO);
+
+    for (const sku of result.skus) {
+      const landedSum =
+        sku.factoryUnitCost +
+        sku.allocatedFreightPerUnit +
+        sku.allocatedInsurancePerUnit +
+        sku.allocatedBrokerageAndPortPerUnit +
+        sku.dutyPerUnit +
+        sku.shrinkagePerUnit;
+      expect(Math.abs(sku.trueLandedCostPerUnit - landedSum)).toBeLessThan(0.0001);
+
+      const totalUnitCosts =
+        sku.trueLandedCostPerUnit +
+        sku.paymentFeePerUnit +
+        sku.returnLossPerUnit +
+        sku.fulfillmentFeePerUnit +
+        sku.shippingSubsidyPerUnit +
+        sku.blendedCacPerUnit;
+
+      const reconciledNetProfit = sku.retailPrice - totalUnitCosts;
+      expect(Math.abs(sku.netProfitPerUnit - reconciledNetProfit)).toBeLessThan(0.0001);
+    }
+
+    // Explicit regression check for HC-CARAFE-64
+    const carafe = result.skus.find((s) => s.sku === "HC-CARAFE-64");
+    expect(carafe).toBeDefined();
+    expect(carafe!.retailPrice).toBe(44);
+    expect(carafe!.trueLandedCostPerUnit).toBeCloseTo(22.73, 2);
+    expect(carafe!.paymentFeePerUnit).toBeCloseTo(1.58, 2);
+    expect(carafe!.returnLossPerUnit).toBeCloseTo(2.64, 2);
+    expect(carafe!.fulfillmentFeePerUnit).toBe(3.75);
+    expect(carafe!.shippingSubsidyPerUnit).toBe(2.5);
+    expect(carafe!.blendedCacPerUnit).toBe(14);
+    expect(carafe!.netProfitPerUnit).toBeCloseTo(-3.19, 2);
+  });
+
   it("falls back safely to equal units when selected basis totals zero", () => {
     const zeroWeightShipment = {
       ...SAMPLE_SHIPMENT,
