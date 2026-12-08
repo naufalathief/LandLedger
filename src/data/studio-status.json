@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-09T00:40:49",
-  "generatedDisplay": "2026-12-09 00:40",
+  "generatedAt": "2026-12-09T00:50:13",
+  "generatedDisplay": "2026-12-09 00:50",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
   "counts": {
-    "totalTickets": 12,
+    "totalTickets": 13,
     "boardsScanned": 5,
     "redFlags": 0,
     "staleTickets": 0,
     "missingSops": 0,
-    "dirtyGitPaths": 7
+    "dirtyGitPaths": 5
   },
   "alerts": {
     "redFlags": [],
     "staleTickets": [],
     "missingAssets": [],
-    "dirtyGitCount": 7
+    "dirtyGitCount": 5
   },
   "tickets": [
     {
@@ -70,6 +70,15 @@
       "status": "DONE",
       "updated": "2026-12-09",
       "owner": "Commit a6528dc"
+    },
+    {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-007",
+      "title": "Upgrade `/studio` into Solo-Founder Mission Control",
+      "status": "DONE",
+      "updated": "2026-12-09",
+      "owner": "Commit 0b6164e"
     },
     {
       "division": "Ops",

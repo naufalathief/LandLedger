@@ -1,27 +1,27 @@
 # Graph Report - New Digital  Product  (2026-12-09)
 
 ## Corpus Check
-- 91 files · ~42,689 words
+- 93 files · ~43,484 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .example 1)
 
 ## Summary
-- 559 nodes · 872 edges · 48 communities (45 shown, 3 thin omitted)
+- 569 nodes · 897 edges · 50 communities (47 shown, 3 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a6528dc1`
+- Built from commit: `0b6164e4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - auth.ts
-- Workbench.tsx
-- next
-- Phase 2: Product Requirements Document & Technical Architecture
+- calculations.ts
+- layout.tsx
+- 3. Winning Idea Selection: **LandedLedger**
 - package.json
-- Phase 5: Shipping & Deployment Readiness Guide
+- Workbench
 - Phase 2: Product Requirements Document & Technical Architecture
 - compilerOptions
 - LandedLedger — Cold Outreach & Email Sequences
@@ -34,14 +34,15 @@
 - LandedLedger — Short-Form Video & Ad Concepts
 - studio_monitor.py
 - 1. Terms of Service (`/terms`)
-- lucide-react
-- layout.tsx
+- next
+- currencies.ts
 - postcss.config.mjs
 - studio/page.tsx
 - 2026-12-08
 - PricingClient.tsx
 - LandedLedger — Operations & Publishing Board
 - LandedLedger — Growth & Marketing Board
+- Workbench.tsx
 - Compliance Role 01: Compliance & FinOps Lead
 - Division 06: Legal, Finance & Compliance (`.agents/compliance/`)
 - Role 01: Team Leader / Product Manager
@@ -63,59 +64,60 @@
 - LandedLedger — Product Roadmap
 - LandedLedger — Studio Status Dashboard
 - Division 01: Engineering / Dev (`.agents/dev/`)
+- ShipmentsSidebar.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `next` - 34 edges
-2. `getDb()` - 25 edges
+1. `next` - 35 edges
+2. `getDb()` - 27 edges
 3. `Workbench()` - 24 edges
 4. `getCurrentUser()` - 19 edges
 5. `compilerOptions` - 16 edges
 6. `calculateShipment()` - 14 edges
-7. `lucide-react` - 12 edges
-8. `react` - 10 edges
-9. `1. Terms of Service (`/terms`)` - 9 edges
+7. `lucide-react` - 13 edges
+8. `react` - 11 edges
+9. `getBillingConfigStatus()` - 10 edges
 10. `formatMoney()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `RootLayout()` --calls--> `SiteChrome()`  [EXTRACTED]
+  src/app/layout.tsx → src/components/SiteChrome.tsx
+- `getRuntimeHealth()` --calls--> `getBillingConfigStatus()`  [EXTRACTED]
+  src/app/studio/page.tsx → src/lib/billing.ts
+- `getRuntimeHealth()` --calls--> `getDb()`  [EXTRACTED]
+  src/app/studio/page.tsx → src/lib/db.ts
 - `PublicUser` --references--> `PlanTier`  [EXTRACTED]
   src/lib/auth.ts → src/lib/entitlements.ts
 - `POST()` --calls--> `deleteSessionByToken()`  [EXTRACTED]
   src/app/api/auth/logout/route.ts → src/lib/auth.ts
-- `GET()` --indirect_call--> `rowToShipment()`  [INFERRED]
-  src/app/api/shipments/route.ts → src/lib/db.ts
-- `POST()` --calls--> `getCurrentUser()`  [EXTRACTED]
-  src/app/api/export/shopify-csv/route.ts → src/lib/auth.ts
-- `POST()` --calls--> `getEntitlements()`  [EXTRACTED]
-  src/app/api/export/shopify-csv/route.ts → src/lib/entitlements.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (48 total, 3 thin omitted)
+## Communities (50 total, 3 thin omitted)
 
 ### Community 0 - "auth.ts"
-Cohesion: 0.08
-Nodes (55): POST(), POST(), GET(), POST(), POST(), POST(), sandboxSchema, GET() (+47 more)
+Cohesion: 0.09
+Nodes (54): POST(), POST(), GET(), POST(), POST(), POST(), sandboxSchema, GET() (+46 more)
 
-### Community 1 - "Workbench.tsx"
-Cohesion: 0.06
-Nodes (50): POST(), AppPage(), metadata, CostBreakdownBar(), CostBreakdownBarProps, Segment, formatShortDate(), SavedShipmentItem (+42 more)
+### Community 1 - "calculations.ts"
+Cohesion: 0.22
+Nodes (16): POST(), FragmentRowProps, AllocationMethod, calculateShipment(), clampMin(), DEFAULT_SCENARIO, generateFullLedgerCsv(), generateShopifyCostCsv() (+8 more)
 
-### Community 2 - "next"
-Cohesion: 0.15
-Nodes (6): nextConfig, next, metadata, metadata, metadata, LEGAL_CONFIG
+### Community 2 - "layout.tsx"
+Cohesion: 0.12
+Nodes (11): jakarta, jetbrainsMono, metadata, RootLayout(), metadata, metadata, metadata, Footer() (+3 more)
 
-### Community 3 - "Phase 2: Product Requirements Document & Technical Architecture"
-Cohesion: 0.08
-Nodes (23): 1. Three Urgent, Underserved Pain Points Researched, 2. Opportunity Evaluation Matrix, 3. Winning Idea Selection: **LandedLedger**, 4. Financial Viability Assessment, 5. Market Validation Boundary & Low-Cost Experiment, Competitor Gap Analysis, Core Use Case & Promised Outcome, Estimated Monthly Operating Costs (Commercial Production Baseline) (+15 more)
+### Community 3 - "3. Winning Idea Selection: **LandedLedger**"
+Cohesion: 0.04
+Nodes (43): 1. Three Urgent, Underserved Pain Points Researched, 2. Opportunity Evaluation Matrix, 3. Winning Idea Selection: **LandedLedger**, 4. Financial Viability Assessment, 5. Market Validation Boundary & Low-Cost Experiment, Competitor Gap Analysis, Core Use Case & Promised Outcome, Estimated Monthly Operating Costs (Commercial Production Baseline) (+35 more)
 
 ### Community 4 - "package.json"
 Cohesion: 0.06
 Nodes (38): dependencies, lucide-react@^0.511.0, next@^15.3.2, react@^19.1.0, react-dom@^19.1.0, zod@^3.25.23, devDependencies, eslint@^9.27.0 (+30 more)
 
-### Community 5 - "Phase 5: Shipping & Deployment Readiness Guide"
-Cohesion: 0.08
-Nodes (20): 1. Automated Verification Summary, 2. Detailed Feature & Boundary Verification Matrix, 3. Defects Found & Revisions Applied, 4. Ruthless Commercial Review, Phase 4: Ruthless Review, QA & Revisions, Remaining Medium/Low Issues & Owner Follow-Ups, 1. Readiness Status Summary, 2. Hosting Recommendation (+12 more)
+### Community 5 - "Workbench"
+Cohesion: 0.13
+Nodes (6): AppPage(), metadata, AdornedNumberInput(), Workbench(), handleDeleteShipment(), loadSampleShipment()
 
 ### Community 6 - "Phase 2: Product Requirements Document & Technical Architecture"
 Cohesion: 0.11
@@ -165,25 +167,25 @@ Nodes (20): jobs, studio-health-check, name, on, push, workflow_dispatch, branch
 Cohesion: 0.09
 Nodes (22): 1. Acceptance of Terms, 1. Information We Collect, 1. Merchant of Record, 1. Terms of Service (`/terms`), 2. 14-Day Refund Guarantee, 2. Description of Service, 2. How We Use Your Information, 2. Privacy Policy (`/privacy`) (+14 more)
 
-### Community 18 - "lucide-react"
-Cohesion: 0.22
-Nodes (7): lucide-react, react, LoginPage(), FAQS, HomePage(), SignupPage(), HeroInteractivePreview()
+### Community 18 - "next"
+Cohesion: 0.12
+Nodes (12): nextConfig, lucide-react, next, react, LoginPage(), FAQS, HomePage(), SignupPage() (+4 more)
 
-### Community 19 - "layout.tsx"
-Cohesion: 0.21
-Nodes (7): jakarta, jetbrainsMono, metadata, RootLayout(), Footer(), Navbar(), NavUser
+### Community 19 - "currencies.ts"
+Cohesion: 0.17
+Nodes (14): CostBreakdownBar(), CostBreakdownBarProps, Segment, ShipmentCalculationResult, CURRENCIES, CURRENCY_GROUPS, CURRENCY_MAP, CurrencyCode (+6 more)
 
 ### Community 22 - "studio/page.tsx"
-Cohesion: 0.24
-Nodes (8): DIVISIONS, dynamic, isAuthorizedKey(), metadata, statusBadgeClass(), StudioDashboardPage(), StudioStatusSnapshot, StudioTicket
+Cohesion: 0.18
+Nodes (12): buildAgentPrompt(), DIVISIONS, dynamic, getRuntimeHealth(), isAuthorizedKey(), metadata, RED_FLAG_STATUSES, statusBadgeClass() (+4 more)
 
 ### Community 23 - "2026-12-08"
-Cohesion: 0.20
-Nodes (9): 2026-12-08, 2026-12-09, LandedLedger — Release Changelog, [T-001] Sticky KPI Bar, Tabbed Controls & P0/P1 Financial QA Fixes (`9f6ff86`), [T-002] Mobile Responsive Workbench & KPI Overflow Fix (`d881b36`), [T-003] SaaS Shipments Sidebar, Visual Cost Breakdown Bar & 19 Global Currencies (`b2f9513`), [T-004] Remote Studio Monitoring (`/studio` Dashboard + GitHub Actions) (`c16484e`), [T-005] Auth Email Normalization & SQLite Railway Volume Audit (`a0322e1`) (+1 more)
+Cohesion: 0.18
+Nodes (10): 2026-12-08, 2026-12-09, LandedLedger — Release Changelog, [T-001] Sticky KPI Bar, Tabbed Controls & P0/P1 Financial QA Fixes (`9f6ff86`), [T-002] Mobile Responsive Workbench & KPI Overflow Fix (`d881b36`), [T-003] SaaS Shipments Sidebar, Visual Cost Breakdown Bar & 19 Global Currencies (`b2f9513`), [T-004] Remote Studio Monitoring (`/studio` Dashboard + GitHub Actions) (`c16484e`), [T-005] Auth Email Normalization & SQLite Railway Volume Audit (`a0322e1`) (+2 more)
 
 ### Community 24 - "PricingClient.tsx"
-Cohesion: 0.31
-Nodes (6): metadata, PricingPage(), BillingStatusResponse, PricingClient(), handleSandboxSwitch(), refreshStatus()
+Cohesion: 0.38
+Nodes (5): metadata, PricingPage(), PricingClient(), handleSandboxSwitch(), refreshStatus()
 
 ### Community 25 - "LandedLedger — Operations & Publishing Board"
 Cohesion: 0.33
@@ -192,6 +194,10 @@ Nodes (5): Active Operations Queue, Environment / Production URL, LandedLedger �
 ### Community 26 - "LandedLedger — Growth & Marketing Board"
 Cohesion: 0.40
 Nodes (4): Active Marketing Queue, LandedLedger — Growth & Marketing Board, [MKT-001] Draft Launch & T-001/T-002/T-003 Update Copy, Ticket Notes
+
+### Community 27 - "Workbench.tsx"
+Cohesion: 0.23
+Nodes (11): AdornedNumberInputProps, AuthUser, fmtMoney(), fmtPct(), FragmentRow(), SavedShipment, ShipmentInput, getCurrencySymbol() (+3 more)
 
 ### Community 28 - "Compliance Role 01: Compliance & FinOps Lead"
 Cohesion: 0.50
@@ -273,23 +279,27 @@ Nodes (3): LandedLedger — Product Roadmap, Prioritization Rules, Roadmap Queue
 Cohesion: 0.50
 Nodes (3): 1. Active & Latest Tickets Across Divisions, 2. Health Alerts & Diagnostics, LandedLedger — Studio Status Dashboard
 
+### Community 49 - "ShipmentsSidebar.tsx"
+Cohesion: 0.50
+Nodes (4): formatShortDate(), SavedShipmentItem, ShipmentsSidebar(), ShipmentsSidebarProps
+
 ## Knowledge Gaps
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `auth.ts`, `Workbench.tsx`, `package.json`, `lucide-react`, `layout.tsx`, `studio/page.tsx`, `PricingClient.tsx`?**
+- **Why does `next` connect `next` to `auth.ts`, `calculations.ts`, `layout.tsx`, `package.json`, `Workbench`, `ShipmentsSidebar.tsx`, `studio/page.tsx`, `PricingClient.tsx`, `Workbench.tsx`?**
   _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Should `auth.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08315789473684211 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `Workbench.tsx`, `next`, `package.json`, `layout.tsx`, `studio/page.tsx`, `PricingClient.tsx`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **Should `Workbench.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0629399585921325 - nodes in this community are weakly interconnected._
-- **Should `next` be split into smaller, more focused modules?**
-  _Cohesion score 0.14619883040935672 - nodes in this community are weakly interconnected._
-- **Should `Phase 2: Product Requirements Document & Technical Architecture` be split into smaller, more focused modules?**
-  _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08504504504504505 - nodes in this community are weakly interconnected._
+- **Why does `Workbench()` connect `Workbench` to `currencies.ts`, `ShipmentsSidebar.tsx`, `Workbench.tsx`, `calculations.ts`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Should `layout.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `next` to `layout.tsx`, `package.json`, `ShipmentsSidebar.tsx`, `studio/page.tsx`, `Workbench.tsx`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Should `3. Winning Idea Selection: **LandedLedger**` be split into smaller, more focused modules?**
+  _Cohesion score 0.041666666666666664 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06219512195121951 - nodes in this community are weakly interconnected._

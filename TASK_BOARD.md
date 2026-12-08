@@ -9,7 +9,7 @@
 
 ## Active Sprint / Queue
 
-*(Empty — ready for Team Leader to create Ticket `T-007`.)*
+*(Empty — ready for Team Leader to create Ticket `T-008`.)*
 
 ---
 
@@ -49,3 +49,4 @@
 | `T-004` | Remote Studio Monitoring (`/studio` Protected Dashboard + GitHub Actions) | `c16484e` | 2026-12-09 |
 | `T-005` | Audit SQLite Production Path & Enforce Auth Email Normalization | `a0322e1` | 2026-12-09 |
 | `T-006` | Publish Paddle-Compliant `/refund` Page & Update `/terms`, `/privacy` & Footer | `a6528dc` | 2026-12-09 |
+| `T-007` | Upgrade `/studio` into Solo-Founder Mission Control | `0b6164e` | 2026-12-09 |
