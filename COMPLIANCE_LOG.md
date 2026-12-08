@@ -6,17 +6,37 @@ Managed by Division 06: Legal, Finance & Compliance (`.agents/compliance/`). Tra
 
 | ID | Title | Status | Last Updated | Owner/Blocker |
 | :--- | :--- | :--- | :--- | :--- |
-| `CMP-001` | Paddle verification checklist — ToS, Privacy, Refund Policy, Live Domain & Support Email | IN PROGRESS | 2026-12-09 00:40 | Owner / `T-006` published; remaining blocker: Custom Domain + Paddle account application |
+| `CMP-001` | Paddle verification checklist — ToS, Privacy, Refund Policy, Live Domain & Support Email | IN PROGRESS | 2026-12-09 00:53 | Owner / All site pages LIVE VERIFIED; remaining: Custom Domain + Paddle application |
 
 ---
 
-## Live Legal Audit Findings (2026-12-09)
-- `/terms`, `/privacy`, and `/refund` now published with full Paddle.com Merchant of Record disclosures, 14-day refund guarantee, 30-day GDPR/CCPA deletion SLA, Footer links, and centralized `src/lib/legal.ts` config (`LandLedger` / `landledgercorp@gmail.com`).
+## Live Verification Evidence (2026-12-09 00:53)
+- Verified on `https://landledger-production-b5fab0f0.up.railway.app`:
+  - `/terms` (HTTP 200, Paddle.com MoR = True, `/refund` link = True)
+  - `/privacy` (HTTP 200, Paddle.com MoR = True, 30-day GDPR/CCPA SLA)
+  - `/refund` (HTTP 200, Paddle.com MoR = True, 14-day refund guarantee)
+  - `/pricing`, `/sitemap.xml`, `/robots.txt` (all HTTP 200; `/refund` indexed, `/studio` disallowed)
 
 ## Paddle Approval Checklist (`CMP-001`)
-- [x] Operator name (`LandLedger`) and real support email (`landledgercorp@gmail.com`) centralized in `src/lib/legal.ts` and published across Footer, `/terms`, `/privacy`, and `/refund`.
-- [x] Non-live paid upgrade buttons gated (`Billing Setup in Progress`) so no broken checkout is exposed.
-- [x] Paddle-compliant ToS, Privacy, and Refund Policy drafted (`docs/legal-paddle-copy.md`).
-- [x] Dev published `/refund` + updated `/terms`, `/privacy`, Footer, `sitemap.ts`, `robots.ts` (`T-006`).
-- [ ] Live HTTPS custom domain verified on Railway (owner action).
-- [ ] Paddle Billing merchant application submitted & approved; 4 Price IDs + Webhook Secret configured in Railway env vars (owner action).
+- [x] Operator (`LandLedger`) & support email (`landledgercorp@gmail.com`) centralized in `src/lib/legal.ts` and live across Footer, `/terms`, `/privacy`, `/refund`.
+- [x] Non-live paid buttons gated (`Billing Setup in Progress`) — zero broken checkout paths.
+- [x] Standalone `/refund` (14-day guarantee) + updated `/terms` & `/privacy` live verified (`T-006`).
+- [ ] **Owner Action 1:** Attach custom HTTPS domain in Railway → Networking and update `NEXT_PUBLIC_APP_URL`.
+- [ ] **Owner Action 2:** Submit Paddle Billing merchant application using the submission packet below, create 4 Price IDs, register webhook, and set `PADDLE_ENV=live` + keys in Railway Variables.
+
+## Paddle Onboarding Submission Packet (Copy-Paste Ready)
+- **Business / Product Name:** LandLedger / LandedLedger
+- **Product Category:** B2B SaaS — E-Commerce Landed Cost, Tariff & Unit Economics Calculator
+- **Support Email:** `landledgercorp@gmail.com`
+- **Public URLs (replace with custom domain once attached):**
+  - Homepage: `https://<your-domain>/` · Pricing: `https://<your-domain>/pricing`
+  - Terms: `https://<your-domain>/terms` · Privacy: `https://<your-domain>/privacy` · Refund: `https://<your-domain>/refund`
+- **Catalog Prices to Create in Paddle:**
+  - `Pro Merchant`: `$19/month` (`PADDLE_PRICE_ID_PRO_MONTHLY`), `$180/year` (`PADDLE_PRICE_ID_PRO_ANNUAL`)
+  - `Brand Operations`: `$49/month` (`PADDLE_PRICE_ID_BRAND_MONTHLY`), `$468/year` (`PADDLE_PRICE_ID_BRAND_ANNUAL`)
+- **Webhook Endpoint:** `https://<your-domain>/api/billing/webhook` (Events: `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`)
+
+## FinOps Baseline
+- **Fixed Monthly Infra:** ~$6–$16/mo (Railway container + persistent volume + domain amortized).
+- **Variable Cost:** Paddle MoR `5% + $0.50` per transaction (`$0` LLM/API inference cost).
+- **Break-Even:** **1–2 Pro Merchant customers** ($19/mo) cover fixed monthly infrastructure.

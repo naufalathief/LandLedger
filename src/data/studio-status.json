@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T00:50:13",
-  "generatedDisplay": "2026-12-09 00:50",
+  "generatedAt": "2026-12-09T00:53:16",
+  "generatedDisplay": "2026-12-09 00:53",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
   "counts": {
     "totalTickets": 13,
@@ -8,13 +8,13 @@
     "redFlags": 0,
     "staleTickets": 0,
     "missingSops": 0,
-    "dirtyGitPaths": 5
+    "dirtyGitPaths": 1
   },
   "alerts": {
     "redFlags": [],
     "staleTickets": [],
     "missingAssets": [],
-    "dirtyGitCount": 5
+    "dirtyGitCount": 1
   },
   "tickets": [
     {
@@ -104,8 +104,8 @@
       "id": "CMP-001",
       "title": "Paddle verification checklist \u2014 ToS, Privacy, Refund Policy, Live Domain & Support Email",
       "status": "IN PROGRESS",
-      "updated": "2026-12-09 00:40",
-      "owner": "Owner / `T-006` published; remaining blocker: Custom Domain + Paddle account application"
+      "updated": "2026-12-09 00:53",
+      "owner": "Owner / All site pages LIVE VERIFIED; remaining: Custom Domain + Paddle application"
     },
     {
       "division": "Product",
