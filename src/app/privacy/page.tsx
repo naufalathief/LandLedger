@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { LEGAL_CONFIG } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy Policy explaining what data LandedLedger collects and stores.",
+  description:
+    "Privacy Policy explaining what data LandedLedger collects, how Paddle processes payments, and your GDPR/CCPA data rights.",
 };
 
 export default function PrivacyPage() {
@@ -14,60 +16,103 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Last updated: December 8, 2026 · Operated by LandLedger Corp
+            Effective Date: {LEGAL_CONFIG.effectiveDate} · Data Controller:{" "}
+            {LEGAL_CONFIG.entityName} ({LEGAL_CONFIG.productName})
           </p>
         </div>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-slate-900">1. Data We Collect</h2>
-          <ul className="list-disc pl-5 space-y-1">
+          <h2 className="text-base font-bold text-slate-900">
+            1. Information We Collect
+          </h2>
+          <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Account Information:</strong> Your name, email address, and a
-              one-way salted cryptographic hash (scrypt) of your password when you
-              register. We never store plaintext passwords.
+              <strong>Account Information:</strong> Your name, normalized email
+              address, and a one-way salted cryptographic hash (
+              <code>scrypt</code>) of your password when you register. We never
+              store plaintext passwords.
             </li>
             <li>
-              <strong>Workspace Data:</strong> Shipment details, SKU cost/dimension
-              inputs, and logistics figures that you explicitly choose to save. Guest
-              calculations in the workbench are not saved to our server.
+              <strong>Workspace &amp; Shipment Data:</strong> Shipment details,
+              SKU cost/dimension inputs, logistics figures, and currency
+              preferences that you explicitly save while signed in.{" "}
+              <strong>
+                Guest calculations on <code>/app</code> run locally in your
+                browser and are not saved to our server.
+              </strong>
             </li>
             <li>
-              <strong>Session Cookies:</strong> A single strictly necessary HttpOnly
-              session cookie (<code>ll_session</code>) used solely to keep you signed in.
-              We do not use third-party advertising trackers.
+              <strong>Strictly Necessary Session Cookie:</strong> A single{" "}
+              <code>HttpOnly</code>, <code>SameSite=Lax</code> (and{" "}
+              <code>Secure</code> over HTTPS) session cookie (
+              <code>ll_session</code>) used solely to keep signed-in users
+              authenticated. We do not use third-party advertising trackers.
             </li>
             <li>
-              <strong>Billing Metadata:</strong> When live billing is enabled via Paddle,
-              Paddle processes payment cards directly. We store only your Paddle customer
-              ID, subscription ID, plan tier, and subscription status.
+              <strong>Billing &amp; Payment Data (Paddle.com):</strong> Paid
+              transactions are processed by <strong>Paddle.com</strong> as our
+              Merchant of Record. Payment card details are handled directly by
+              Paddle under{" "}
+              <a
+                href={LEGAL_CONFIG.paddlePrivacyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-teal-800 underline"
+              >
+                Paddle&apos;s Privacy Policy
+              </a>
+              . {LEGAL_CONFIG.productName} stores only your Paddle customer ID,
+              subscription ID, plan tier, and subscription status.
             </li>
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-slate-900">2. How We Use Data</h2>
+          <h2 className="text-base font-bold text-slate-900">
+            2. How We Use Your Information
+          </h2>
           <p>
-            We use your data exclusively to operate the LandedLedger workbench, persist
-            your saved purchase orders, enforce subscription entitlements, and respond to
-            support inquiries. We never sell your product cost or supplier data to third
-            parties.
+            We use your information exclusively to operate the{" "}
+            {LEGAL_CONFIG.productName} workbench, persist your saved purchase
+            orders, authenticate sessions, enforce plan entitlements, process
+            subscriptions and refunds via Paddle.com, and respond to support
+            inquiries. We <strong>never sell or rent</strong> your supplier costs,
+            SKU margins, or account data to third parties.
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-slate-900">
-            3. Retention &amp; Deletion
+            3. Security &amp; Multi-User Isolation
           </h2>
           <p>
-            You can delete any saved shipment immediately inside the workbench. To request
-            complete account and data deletion, email{" "}
+            Account and saved shipment records are stored in an access-controlled
+            SQLite database with strict per-user query isolation (
+            <code>user_id</code> scoping on all read, update, and delete
+            operations), rate-limited authentication endpoints, and HTTPS
+            encryption in transit.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            4. Data Retention &amp; Your Rights (GDPR / CCPA)
+          </h2>
+          <p>
+            You can delete any saved shipment immediately inside the{" "}
+            <code>/app</code> workbench. You also have the right to request
+            access to, correction of, export of, or complete deletion of your
+            account and workspace data at any time by emailing{" "}
             <a
-              href="mailto:landledgercorp@gmail.com"
+              href={`mailto:${LEGAL_CONFIG.supportEmail}`}
               className="text-teal-800 underline"
             >
-              landledgercorp@gmail.com
+              {LEGAL_CONFIG.supportEmail}
             </a>{" "}
-            from your registered email address.
+            from your registered email address. We fulfill verified deletion
+            requests within <strong>{LEGAL_CONFIG.deletionSlaDays} days</strong>{" "}
+            (subject to statutory billing records retained by Paddle as Merchant
+            of Record).
           </p>
         </section>
       </div>

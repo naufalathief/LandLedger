@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Anchor } from "lucide-react";
+import { LEGAL_CONFIG } from "@/lib/legal";
 
 export function Footer() {
   return (
@@ -61,11 +62,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/refund" className="hover:text-teal-700 transition-colors">
+                  Refund Policy
+                </Link>
+              </li>
+              <li>
                 <a
-                  href="mailto:landledgercorp@gmail.com"
+                  href={`mailto:${LEGAL_CONFIG.supportEmail}`}
                   className="hover:text-teal-700 transition-colors"
                 >
-                  landledgercorp@gmail.com
+                  {LEGAL_CONFIG.supportEmail}
                 </a>
               </li>
             </ul>
@@ -73,7 +79,10 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} LandLedger Corp (LandedLedger). All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {LEGAL_CONFIG.entityName} (
+            {LEGAL_CONFIG.productName}). All rights reserved.
+          </p>
           <p>
             Calculations are financial estimates for internal planning. Verify official
             HTS classifications and duty assessments with a licensed customs broker.
