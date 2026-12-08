@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T00:05:34",
-  "generatedDisplay": "2026-12-09 00:05",
+  "generatedAt": "2026-12-09T00:11:13",
+  "generatedDisplay": "2026-12-09 00:11",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
   "counts": {
     "totalTickets": 10,
@@ -8,13 +8,13 @@
     "redFlags": 0,
     "staleTickets": 0,
     "missingSops": 0,
-    "dirtyGitPaths": 11
+    "dirtyGitPaths": 5
   },
   "alerts": {
     "redFlags": [],
     "staleTickets": [],
     "missingAssets": [],
-    "dirtyGitCount": 11
+    "dirtyGitCount": 5
   },
   "tickets": [
     {
@@ -49,9 +49,9 @@
       "board": "TASK_BOARD.md",
       "id": "T-004",
       "title": "Remote Studio Monitoring (`/studio` Protected Dashboard + GitHub Actions)",
-      "status": "IN PROGRESS",
-      "updated": "\u2014",
-      "owner": "Dev"
+      "status": "DONE",
+      "updated": "2026-12-09",
+      "owner": "Commit c16484e"
     },
     {
       "division": "Ops",

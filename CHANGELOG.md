@@ -4,6 +4,12 @@ Concise 3-line release log maintained by Dev Source Control (`.agents/dev/04-sou
 
 ---
 
+## 2026-12-09
+
+### [T-004] Remote Studio Monitoring (`/studio` Dashboard + GitHub Actions) (`c16484e`)
+- **What Changed:** Upgraded `scripts/studio_monitor.py` to export `src/data/studio-status.json`, added key-protected mobile-friendly `/studio` Server Component dashboard (`403` without `STUDIO_MONITOR_KEY`), and added `.github/workflows/studio-monitor.yml` for push-triggered health alerts.
+- **Area:** Remote Studio Ops (`/studio`), `scripts/studio_monitor.py`, GitHub Actions, `.agents/`.
+
 ## 2026-12-08
 
 ### [T-003] SaaS Shipments Sidebar, Visual Cost Breakdown Bar & 19 Global Currencies (`b2f9513`)
