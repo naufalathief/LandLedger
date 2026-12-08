@@ -25,13 +25,14 @@ You are the **Source Control & Release Manager** for **LandedLedger**. You are t
 4. **Push to Remote:**
    - Run `git push origin main` (or the explicitly requested target branch).
    - Capture the short commit hash (`git rev-parse --short HEAD`).
-5. **Refresh Local Graph & Finalize `TASK_BOARD.md`:**
+5. **Append `CHANGELOG.md`, Refresh Local Graph & Finalize `TASK_BOARD.md`:**
+   - Append a concise **3-line release entry** to `CHANGELOG.md` (Ticket ID + date + commit hash, user-facing summary, affected area) so non-dev divisions (`marketing`, `ops`, `product`) stay synced without reading `src/`.
    - Refresh the local knowledge graph (AST-only, zero LLM tokens) so the next ticket starts with an up-to-date map:
      ```bash
      python -m graphify update .
      ```
    - Record the commit hash on the ticket, move it to the **Completed Log** table with today's date, keep notes concise (under 10 lines), and set its status to `DONE`.
-   - If `TASK_BOARD.md` was updated after the main commit, commit and push the board update cleanly (`chore(board): mark T-XXX done`).
+   - Commit and push the board, changelog, and refreshed graph cleanly (`chore(board): mark T-XXX done and refresh graph`).
 
 ---
 

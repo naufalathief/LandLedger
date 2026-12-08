@@ -3,7 +3,7 @@
 ## Board Rules
 1. **Lifecycle:** `TODO` → `IN PROGRESS` → `READY FOR QA` → `QA PASSED` (or `REJECTED` → `IN PROGRESS`) → `DONE`.
 2. **Separation of Duties:** Team Leader writes `TODO` specs; Developer implements & hands off `READY FOR QA`; QA verifies & sets `QA PASSED`/`REJECTED`; Source Control commits/pushes ONLY `QA PASSED` tickets and marks `DONE`.
-3. **Reference:** Follow `.agents/README.md` and your assigned role file in `.agents/01–04-*.md`.
+3. **Reference:** Follow `.agents/README.md` and your assigned role file in `.agents/dev/01–04-*.md`.
 
 ---
 
