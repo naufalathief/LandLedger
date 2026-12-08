@@ -45,7 +45,7 @@ interface AuthUser {
   id: string;
   email: string;
   name: string;
-  plan: "free" | "pro" | "brand";
+  plan: "free" | "pro" | "brand" | "team";
   subscriptionStatus: string;
 }
 

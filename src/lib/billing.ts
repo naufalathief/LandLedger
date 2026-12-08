@@ -1,15 +1,106 @@
 import crypto from "node:crypto";
 import type { PlanTier } from "./entitlements";
 
+export type BillingProvider = "whop" | "paddle";
+
+export interface WhopCheckoutUrls {
+  proMonthly: string | null;
+  proAnnual: string | null;
+  teamMonthly: string | null;
+  teamAnnual: string | null;
+}
+
 export interface BillingConfigStatus {
-  provider: "paddle";
+  provider: BillingProvider;
   mode: "live" | "sandbox" | "unconfigured";
   webhookConfigured: boolean;
   sandboxSimulationEnabled: boolean;
   missingEnvVars: string[];
+  checkoutUrls?: WhopCheckoutUrls;
+}
+
+export function normalizeBillingEmail(email: string | undefined | null): string | null {
+  if (!email) return null;
+  const normalized = email.trim().toLowerCase();
+  return normalized.includes("@") ? normalized : null;
+}
+
+export function getWhopCheckoutUrls(): WhopCheckoutUrls {
+  return {
+    proMonthly: process.env.NEXT_PUBLIC_WHOP_CHECKOUT_PRO_MONTHLY?.trim() || null,
+    proAnnual: process.env.NEXT_PUBLIC_WHOP_CHECKOUT_PRO_ANNUAL?.trim() || null,
+    teamMonthly: process.env.NEXT_PUBLIC_WHOP_CHECKOUT_TEAM_MONTHLY?.trim() || null,
+    teamAnnual: process.env.NEXT_PUBLIC_WHOP_CHECKOUT_TEAM_ANNUAL?.trim() || null,
+  };
+}
+
+export function buildWhopCheckoutUrl(
+  baseUrl: string | null | undefined,
+  userEmail?: string | null
+): string | null {
+  if (!baseUrl) return null;
+  const trimmed = baseUrl.trim();
+  if (!trimmed) return null;
+  const normalizedEmail = normalizeBillingEmail(userEmail);
+  if (!normalizedEmail) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    parsed.searchParams.set("email", normalizedEmail);
+    return parsed.toString();
+  } catch {
+    const sep = trimmed.includes("?") ? "&" : "?";
+    return `${trimmed}${sep}email=${encodeURIComponent(normalizedEmail)}`;
+  }
+}
+
+export function getWhopCheckoutUrlForPlan(
+  plan: "pro" | "brand" | "team",
+  interval: "month" | "year",
+  userEmail?: string | null
+): string | null {
+  const urls = getWhopCheckoutUrls();
+  const base =
+    plan === "pro"
+      ? interval === "year"
+        ? urls.proAnnual
+        : urls.proMonthly
+      : interval === "year"
+        ? urls.teamAnnual
+        : urls.teamMonthly;
+  return buildWhopCheckoutUrl(base, userEmail);
 }
 
 export function getBillingConfigStatus(): BillingConfigStatus {
+  const configuredProvider = (process.env.BILLING_PROVIDER || "").trim().toLowerCase();
+  const sandboxSimulationEnabled =
+    process.env.ALLOW_BILLING_SANDBOX === "true" &&
+    process.env.NODE_ENV !== "production";
+
+  if (configuredProvider === "whop") {
+    const apiKey = process.env.WHOP_API_KEY?.trim() || "";
+    const webhookSecret = process.env.WHOP_WEBHOOK_SECRET?.trim() || "";
+    const checkoutUrls = getWhopCheckoutUrls();
+
+    const missing: string[] = [];
+    if (!apiKey) missing.push("WHOP_API_KEY");
+    if (!webhookSecret) missing.push("WHOP_WEBHOOK_SECRET");
+    if (!checkoutUrls.proMonthly) missing.push("NEXT_PUBLIC_WHOP_CHECKOUT_PRO_MONTHLY");
+    if (!checkoutUrls.teamMonthly) missing.push("NEXT_PUBLIC_WHOP_CHECKOUT_TEAM_MONTHLY");
+
+    const isConfigured = Boolean(
+      checkoutUrls.proMonthly && checkoutUrls.teamMonthly && webhookSecret
+    );
+
+    return {
+      provider: "whop",
+      mode: isConfigured ? "live" : "unconfigured",
+      webhookConfigured: Boolean(webhookSecret),
+      sandboxSimulationEnabled,
+      missingEnvVars: missing,
+      checkoutUrls,
+    };
+  }
+
   const apiKey = process.env.PADDLE_API_KEY?.trim() || "";
   const webhookSecret = process.env.PADDLE_WEBHOOK_SECRET?.trim() || "";
   const proMonthly = process.env.PADDLE_PRICE_ID_PRO_MONTHLY?.trim() || "";
@@ -27,10 +118,6 @@ export function getBillingConfigStatus(): BillingConfigStatus {
       ? "live"
       : "sandbox";
 
-  const sandboxSimulationEnabled =
-    process.env.ALLOW_BILLING_SANDBOX === "true" &&
-    process.env.NODE_ENV !== "production";
-
   return {
     provider: "paddle",
     mode,
@@ -40,8 +127,89 @@ export function getBillingConfigStatus(): BillingConfigStatus {
   };
 }
 
+export function mapWhopPlanIdToTier(planId: string | undefined | null): PlanTier {
+  if (!planId) return "free";
+  const cleaned = planId.trim();
+  const teamIds = [
+    process.env.WHOP_PLAN_TEAM_MONTHLY?.trim(),
+    process.env.WHOP_PLAN_TEAM_ANNUAL?.trim(),
+  ].filter(Boolean);
+  if (teamIds.includes(cleaned)) return "team";
+
+  const proIds = [
+    process.env.WHOP_PLAN_PRO_MONTHLY?.trim(),
+    process.env.WHOP_PLAN_PRO_ANNUAL?.trim(),
+  ].filter(Boolean);
+  if (proIds.includes(cleaned)) return "pro";
+
+  return "free";
+}
+
+/**
+ * Verifies Whop v1 Standard Webhooks signature headers
+ * (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64>`)
+ * using HMAC-SHA256 with the literal `ws_...` signing secret and timing-safe comparison.
+ */
+export function verifyWhopWebhookSignature(
+  rawBody: string,
+  headers: {
+    webhookId: string | null;
+    webhookTimestamp: string | null;
+    webhookSignature: string | null;
+  },
+  secret: string,
+  nowUnixSeconds: number = Math.floor(Date.now() / 1000),
+  maxAgeSeconds: number = 300
+): { valid: boolean; reason?: string } {
+  if (!secret) {
+    return { valid: false, reason: "Whop webhook secret is not configured." };
+  }
+  const { webhookId, webhookTimestamp, webhookSignature } = headers;
+  if (!webhookId || !webhookTimestamp || !webhookSignature) {
+    return { valid: false, reason: "Missing required Whop webhook signature headers." };
+  }
+
+  const tsNum = Number(webhookTimestamp);
+  if (!Number.isFinite(tsNum) || Math.abs(nowUnixSeconds - tsNum) > maxAgeSeconds) {
+    return { valid: false, reason: "Whop webhook timestamp outside allowed window." };
+  }
+
+  const candidates = webhookSignature
+    .split(/\s+/)
+    .map((token) => token.trim())
+    .filter((token) => token.startsWith("v1,"))
+    .map((token) => token.slice(3));
+
+  if (candidates.length === 0) {
+    return { valid: false, reason: "Malformed webhook-signature header." };
+  }
+
+  const signedContent = `${webhookId}.${webhookTimestamp}.${rawBody}`;
+  const expectedBase64 = crypto
+    .createHmac("sha256", secret)
+    .update(signedContent)
+    .digest("base64");
+  const expectedBuf = Buffer.from(expectedBase64, "base64");
+
+  for (const candidate of candidates) {
+    try {
+      const candidateBuf = Buffer.from(candidate, "base64");
+      if (
+        candidateBuf.length === expectedBuf.length &&
+        crypto.timingSafeEqual(candidateBuf, expectedBuf)
+      ) {
+        return { valid: true };
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return { valid: false, reason: "Whop webhook signature mismatch." };
+}
+
 export function getPriceIdForPlan(
-  plan: "pro" | "brand",
+  plan: "pro" | "brand" | "team",
   interval: "month" | "year"
 ): string | null {
   if (plan === "pro" && interval === "month") {
@@ -50,10 +218,10 @@ export function getPriceIdForPlan(
   if (plan === "pro" && interval === "year") {
     return process.env.PADDLE_PRICE_ID_PRO_ANNUAL?.trim() || null;
   }
-  if (plan === "brand" && interval === "month") {
+  if ((plan === "brand" || plan === "team") && interval === "month") {
     return process.env.PADDLE_PRICE_ID_BRAND_MONTHLY?.trim() || null;
   }
-  if (plan === "brand" && interval === "year") {
+  if ((plan === "brand" || plan === "team") && interval === "year") {
     return process.env.PADDLE_PRICE_ID_BRAND_ANNUAL?.trim() || null;
   }
   return null;
@@ -141,7 +309,7 @@ export function verifyPaddleWebhookSignature(
 export async function createPaddleCheckoutTransaction(params: {
   userId: string;
   userEmail: string;
-  plan: "pro" | "brand";
+  plan: "pro" | "brand" | "team";
   interval: "month" | "year";
 }): Promise<
   | { status: "ready"; checkoutUrl: string; transactionId: string; mode: "live" | "sandbox" }
@@ -149,6 +317,28 @@ export async function createPaddleCheckoutTransaction(params: {
   | { status: "error"; message: string }
 > {
   const config = getBillingConfigStatus();
+
+  if (config.provider === "whop") {
+    const checkoutUrl = getWhopCheckoutUrlForPlan(
+      params.plan,
+      params.interval,
+      params.userEmail
+    );
+    if (!checkoutUrl) {
+      return {
+        status: "unconfigured",
+        message: "Whop checkout link is not configured for this plan and billing interval.",
+        missingEnvVars: config.missingEnvVars,
+      };
+    }
+    return {
+      status: "ready",
+      checkoutUrl,
+      transactionId: `whop_${params.plan}_${params.interval}`,
+      mode: "live",
+    };
+  }
+
   const priceId = getPriceIdForPlan(params.plan, params.interval);
 
   if (config.mode === "unconfigured" || !priceId) {

@@ -4,22 +4,46 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, CheckCircle2, ShieldCheck } from "lucide-react";
 
+interface WhopCheckoutUrls {
+  proMonthly: string | null;
+  proAnnual: string | null;
+  teamMonthly: string | null;
+  teamAnnual: string | null;
+}
+
 interface BillingStatusResponse {
   billing: {
-    provider: "paddle";
+    provider: "whop" | "paddle";
     mode: "live" | "sandbox" | "unconfigured";
     webhookConfigured: boolean;
     sandboxSimulationEnabled: boolean;
     missingEnvVars: string[];
+    checkoutUrls?: WhopCheckoutUrls;
   };
-  currentPlan: "free" | "pro" | "brand";
+  currentPlan: "free" | "pro" | "brand" | "team";
   subscriptionStatus: string;
+}
+
+function appendEmailPrefill(baseUrl: string | null, email: string | null): string | null {
+  if (!baseUrl) return null;
+  const trimmed = baseUrl.trim();
+  if (!trimmed) return null;
+  if (!email) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    parsed.searchParams.set("email", email.trim().toLowerCase());
+    return parsed.toString();
+  } catch {
+    const sep = trimmed.includes("?") ? "&" : "?";
+    return `${trimmed}${sep}email=${encodeURIComponent(email.trim().toLowerCase())}`;
+  }
 }
 
 export function PricingClient() {
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [statusData, setStatusData] = useState<BillingStatusResponse | null>(null);
   const [userLoggedIn, setUserLoggedIn] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     type: "info" | "success" | "error";
@@ -38,6 +62,7 @@ export function PricingClient() {
       if (mRes.ok) {
         const me = await mRes.json();
         setUserLoggedIn(Boolean(me.user));
+        setUserEmail(typeof me.user?.email === "string" ? me.user.email : null);
       }
     } catch {
       // ignore
@@ -118,8 +143,32 @@ export function PricingClient() {
   }
 
   const currentPlan = statusData?.currentPlan ?? "free";
+  const billingProvider = statusData?.billing.provider ?? "paddle";
   const billingMode = statusData?.billing.mode ?? "unconfigured";
   const isLiveBilling = billingMode === "live";
+  const isWhopLive = billingProvider === "whop" && isLiveBilling;
+
+  const whopProBaseUrl =
+    interval === "month"
+      ? statusData?.billing.checkoutUrls?.proMonthly ||
+        process.env.NEXT_PUBLIC_WHOP_CHECKOUT_PRO_MONTHLY ||
+        null
+      : statusData?.billing.checkoutUrls?.proAnnual ||
+        process.env.NEXT_PUBLIC_WHOP_CHECKOUT_PRO_ANNUAL ||
+        null;
+
+  const whopTeamBaseUrl =
+    interval === "month"
+      ? statusData?.billing.checkoutUrls?.teamMonthly ||
+        process.env.NEXT_PUBLIC_WHOP_CHECKOUT_TEAM_MONTHLY ||
+        null
+      : statusData?.billing.checkoutUrls?.teamAnnual ||
+        process.env.NEXT_PUBLIC_WHOP_CHECKOUT_TEAM_ANNUAL ||
+        null;
+
+  const proCheckoutHref = appendEmailPrefill(whopProBaseUrl, userEmail);
+  const teamCheckoutHref = appendEmailPrefill(whopTeamBaseUrl, userEmail);
+  const isTeamOrBrandActive = currentPlan === "brand" || currentPlan === "team";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
@@ -164,7 +213,13 @@ export function PricingClient() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-teal-700 shrink-0" />
           <span>
-            Payment Provider: <strong>Paddle (Merchant of Record)</strong> · Mode:{" "}
+            Payment Provider:{" "}
+            <strong>
+              {billingProvider === "whop"
+                ? "Whop (Merchant of Record)"
+                : "Paddle (Merchant of Record)"}
+            </strong>{" "}
+            · Mode:{" "}
             <strong className="uppercase">
               {billingMode === "live"
                 ? "Live"
@@ -287,28 +342,37 @@ export function PricingClient() {
               ))}
             </ul>
           </div>
-          <button
-            type="button"
-            disabled={!isLiveBilling || loadingPlan === "pro" || currentPlan === "pro"}
-            onClick={() => handleCheckout("pro")}
-            title={
-              !isLiveBilling
-                ? "Paid checkout is disabled while live Paddle billing setup is in progress."
-                : undefined
-            }
-            className="mt-8 w-full rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
-          >
-            {currentPlan === "pro"
-              ? "Current Active Plan"
-              : !isLiveBilling
-                ? "Billing Setup in Progress"
-                : loadingPlan === "pro"
-                  ? "Starting Checkout..."
-                  : "Upgrade to Pro"}
-          </button>
+          {isWhopLive && proCheckoutHref && currentPlan !== "pro" ? (
+            <a
+              href={proCheckoutHref}
+              className="mt-8 block w-full rounded-xl bg-teal-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-teal-800 transition-colors"
+            >
+              Upgrade to Pro
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled={!isLiveBilling || loadingPlan === "pro" || currentPlan === "pro"}
+              onClick={() => handleCheckout("pro")}
+              title={
+                !isLiveBilling
+                  ? "Paid checkout is disabled while live billing setup is in progress."
+                  : undefined
+              }
+              className="mt-8 w-full rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+            >
+              {currentPlan === "pro"
+                ? "Current Active Plan"
+                : !isLiveBilling
+                  ? "Billing Setup in Progress"
+                  : loadingPlan === "pro"
+                    ? "Starting Checkout..."
+                    : "Upgrade to Pro"}
+            </button>
+          )}
           {!isLiveBilling && currentPlan !== "pro" && (
             <p className="mt-2 text-center text-[11px] text-slate-500">
-              Live checkout is disabled until Paddle merchant activation completes.
+              Live checkout is disabled until billing activation completes.
             </p>
           )}
         </div>
@@ -343,28 +407,37 @@ export function PricingClient() {
               ))}
             </ul>
           </div>
-          <button
-            type="button"
-            disabled={!isLiveBilling || loadingPlan === "brand" || currentPlan === "brand"}
-            onClick={() => handleCheckout("brand")}
-            title={
-              !isLiveBilling
-                ? "Paid checkout is disabled while live Paddle billing setup is in progress."
-                : undefined
-            }
-            className="mt-8 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
-          >
-            {currentPlan === "brand"
-              ? "Current Active Plan"
-              : !isLiveBilling
-                ? "Billing Setup in Progress"
-                : loadingPlan === "brand"
-                  ? "Starting Checkout..."
-                  : "Upgrade to Brand"}
-          </button>
-          {!isLiveBilling && currentPlan !== "brand" && (
+          {isWhopLive && teamCheckoutHref && !isTeamOrBrandActive ? (
+            <a
+              href={teamCheckoutHref}
+              className="mt-8 block w-full rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+            >
+              Upgrade to Team
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled={!isLiveBilling || loadingPlan === "brand" || isTeamOrBrandActive}
+              onClick={() => handleCheckout("brand")}
+              title={
+                !isLiveBilling
+                  ? "Paid checkout is disabled while live billing setup is in progress."
+                  : undefined
+              }
+              className="mt-8 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+            >
+              {isTeamOrBrandActive
+                ? "Current Active Plan"
+                : !isLiveBilling
+                  ? "Billing Setup in Progress"
+                  : loadingPlan === "brand"
+                    ? "Starting Checkout..."
+                    : "Upgrade to Team"}
+            </button>
+          )}
+          {!isLiveBilling && !isTeamOrBrandActive && (
             <p className="mt-2 text-center text-[11px] text-slate-500">
-              Live checkout is disabled until Paddle merchant activation completes.
+              Live checkout is disabled until billing activation completes.
             </p>
           )}
         </div>

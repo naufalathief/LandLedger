@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-09T01:10:15",
-  "generatedDisplay": "2026-12-09 01:10",
+  "generatedAt": "2026-12-09T01:57:41",
+  "generatedDisplay": "2026-12-09 01:57",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
   "counts": {
-    "totalTickets": 14,
+    "totalTickets": 16,
     "boardsScanned": 5,
     "redFlags": 0,
     "staleTickets": 0,
     "missingSops": 0,
-    "dirtyGitPaths": 14
+    "dirtyGitPaths": 21
   },
   "alerts": {
     "redFlags": [],
     "staleTickets": [],
     "missingAssets": [],
-    "dirtyGitCount": 14
+    "dirtyGitCount": 21
   },
   "tickets": [
     {
@@ -90,6 +90,15 @@
       "owner": "Commit pending"
     },
     {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-009",
+      "title": "Autonomous External Service Browser Protocol & `$0` Whop Billing Integration (Products, Checkout, Webhook & Railway Vars)",
+      "status": "DONE",
+      "updated": "2026-12-09",
+      "owner": "Commit pending"
+    },
+    {
       "division": "Ops",
       "board": "OPS_BOARD.md",
       "id": "OPS-001",
@@ -115,6 +124,15 @@
       "status": "IN PROGRESS",
       "updated": "2026-12-09 00:53",
       "owner": "Owner / All site pages LIVE VERIFIED; remaining: Custom Domain + Paddle application"
+    },
+    {
+      "division": "Compliance",
+      "board": "COMPLIANCE_LOG.md",
+      "id": "CMP-002",
+      "title": "`$0` Whop Merchant-of-Record Billing Activation (Products, Redirects, v1 Webhook & Railway Vars)",
+      "status": "DONE",
+      "updated": "2026-12-09 01:57",
+      "owner": "Live (`BILLING_PROVIDER=whop` deployed on Railway; secrets stored strictly in `.env.local` & Railway Variables)"
     },
     {
       "division": "Product",

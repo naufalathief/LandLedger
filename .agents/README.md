@@ -78,3 +78,11 @@ When invoking any MCP server (**Playwright MCP**, **Context7 MCP**, etc.):
    3. Update the division board and run `python scripts/studio_monitor.py` to refresh `STUDIO_STATUS.md` and `src/data/studio-status.json`.
    4. Stage, `git commit`, and `git push origin main` automatically (unless blocked by a missing external secret/credential, in which case follow Fail-Loud `BLOCKED`).
    5. Report back with a concise executive summary of what is already live/pushed—never ask the CEO to run follow-up cleanup or push commands.
+
+---
+
+## 8. External Service Browser Protocol (Playwright MCP — MANDATORY)
+
+1. **Autonomous External Setup:** Whenever a ticket requires setting up or configuring an external SaaS/dashboard (e.g., Whop, Railway, analytics, auth providers), the agent MUST execute the setup directly via **Playwright MCP** rather than handing manual instructions to the CEO.
+2. **Human-in-the-Loop Gate:** Only pause and ask the CEO to step into the Playwright browser window when encountering a hard authentication/compliance wall (initial sign-up/login credentials, email OTP/2FA, CAPTCHA, or personal KYC/payout details). Once authenticated, immediately resume autonomous configuration.
+3. **Secret Hygiene:** NEVER write live API keys, webhook secrets, or passwords into tracked Git files. Inject them strictly into `.env.local` (gitignored) and production **Railway Variables** via browser/CLI.

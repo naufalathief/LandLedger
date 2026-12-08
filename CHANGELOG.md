@@ -6,6 +6,10 @@ Concise 3-line release log maintained by Dev Source Control (`.agents/dev/04-sou
 
 ## 2026-12-09
 
+### [T-009] Autonomous External Service Browser Protocol & `$0` Whop Billing Integration
+- **What Changed:** Added Section 8 External Service Browser Protocol (Playwright MCP + Human-in-the-Loop Gate + Secret Hygiene) to `.agents/README.md` and `.agents/ops/README.md`; autonomously provisioned `LandedLedger Pro` (`$19/mo`, `$180/yr`) and `LandedLedger Team` (`$49/mo`, `$468/yr`) on Whop with post-checkout redirect, Account API Key, and `v1` webhook, injected all 11 variables into `.env.local` & Railway production, unlocked `/pricing` Whop checkout links with `?email=` prefill, updated `/api/health` and `/studio` to report `whop: live`, implemented HMAC-SHA256 Whop webhook signature verification + SQLite `pro`/`team`/`free` plan sync, and added 6 Vitest unit tests (22/22 passing).
+- **Area:** Billing (`src/lib/billing.ts`, `/api/billing/webhook`, `/api/health`, `/pricing`, `/studio`, `src/lib/db.ts`, `src/lib/entitlements.ts`), `.agents/` Constitution, `tests/whop-billing.test.ts`.
+
 ### [T-008] CEO-Standard Autonomous Execution Across All 6 Divisions & `/studio` Copy Prompt
 - **What Changed:** Added Zero-Placeholder & Source-of-Truth Rule and Autonomous End-to-End Definition of Done to `.agents/README.md` and all 6 division SOPs (`dev`, `ops`, `marketing`, `product`, `revenue`, `compliance`), upgraded `buildAgentPrompt()` in `src/app/studio/page.tsx` to append the autonomous completion footer to every `Copy Prompt` button, and resolved all remaining `[INSERT_LIVE_URL]` placeholders in `marketing/cold-outreach-and-emails.md`.
 - **Area:** `.agents/` Constitution & 6 Division SOPs, `/studio` (`src/app/studio/page.tsx`), `marketing/`.

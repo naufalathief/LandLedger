@@ -10,6 +10,7 @@ export async function GET() {
     return NextResponse.json({
       status: "ok",
       database: "connected",
+      billingProvider: billing.provider,
       billingMode: billing.mode,
       timestamp: new Date().toISOString(),
     });

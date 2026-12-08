@@ -7,6 +7,7 @@ Managed by Division 06: Legal, Finance & Compliance (`.agents/compliance/`). Tra
 | ID | Title | Status | Last Updated | Owner/Blocker |
 | :--- | :--- | :--- | :--- | :--- |
 | `CMP-001` | Paddle verification checklist — ToS, Privacy, Refund Policy, Live Domain & Support Email | IN PROGRESS | 2026-12-09 00:53 | Owner / All site pages LIVE VERIFIED; remaining: Custom Domain + Paddle application |
+| `CMP-002` | `$0` Whop Merchant-of-Record Billing Activation (Products, Redirects, v1 Webhook & Railway Vars) | DONE | 2026-12-09 01:57 | Live (`BILLING_PROVIDER=whop` deployed on Railway; secrets stored strictly in `.env.local` & Railway Variables) |
 
 ---
 
@@ -37,6 +38,7 @@ Managed by Division 06: Legal, Finance & Compliance (`.agents/compliance/`). Tra
 - **Webhook Endpoint:** `https://<your-domain>/api/billing/webhook` (Events: `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`)
 
 ## FinOps Baseline
+- **Active Billing Provider:** **Whop** (`$0` monthly fee, Merchant of Record) — `LandedLedger Pro` (`$19/mo` [`plan_vbGqxdzFgMGCn`], `$180/yr` [`plan_zfJ1RHqIDrDzv`]) and `LandedLedger Team` (`$49/mo` [`plan_BwVdBlfNZiCRT`], `$468/yr` [`plan_qSTqSENliue43`]), `v1` webhook active at `https://landledger-production-b5fab0f0.up.railway.app/api/billing/webhook` (`payment.succeeded`, `membership.activated`, `membership.deactivated`).
 - **Fixed Monthly Infra:** ~$6–$16/mo (Railway container + persistent volume + domain amortized).
-- **Variable Cost:** Paddle MoR `5% + $0.50` per transaction (`$0` LLM/API inference cost).
+- **Variable Cost:** Whop processing fees (`$0` fixed monthly billing platform fee; `$0` LLM/API inference cost).
 - **Break-Even:** **1–2 Pro Merchant customers** ($19/mo) cover fixed monthly infrastructure.

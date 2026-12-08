@@ -64,7 +64,7 @@ export const shipmentSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  plan: z.enum(["pro", "brand"]),
+  plan: z.enum(["pro", "brand", "team"]),
   interval: z.enum(["month", "year"]).default("month"),
 });
 

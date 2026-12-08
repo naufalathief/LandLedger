@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 import { getBillingConfigStatus } from "@/lib/billing";
 
 const sandboxSchema = z.object({
-  plan: z.enum(["free", "pro", "brand"]),
+  plan: z.enum(["free", "pro", "brand", "team"]),
 });
 
 /**

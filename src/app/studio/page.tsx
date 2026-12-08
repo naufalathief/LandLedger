@@ -81,7 +81,11 @@ function isAuthorizedKey(provided: string | string[] | undefined): boolean {
   return crypto.timingSafeEqual(expectedBuf, candidateBuf);
 }
 
-function getRuntimeHealth(): { dbOk: boolean; billingMode: "live" | "sandbox" | "unconfigured" } {
+function getRuntimeHealth(): {
+  dbOk: boolean;
+  billingProvider: "whop" | "paddle";
+  billingMode: "live" | "sandbox" | "unconfigured";
+} {
   let dbOk = false;
   try {
     getDb().prepare("SELECT 1").get();
@@ -90,7 +94,11 @@ function getRuntimeHealth(): { dbOk: boolean; billingMode: "live" | "sandbox" | 
     dbOk = false;
   }
   const billing = getBillingConfigStatus();
-  return { dbOk, billingMode: billing.mode };
+  return {
+    dbOk,
+    billingProvider: billing.provider,
+    billingMode: billing.mode,
+  };
 }
 
 const AUTONOMOUS_DOD_FOOTER =
@@ -245,7 +253,7 @@ export default async function StudioDashboardPage({
               }`}
             >
               <CreditCard className="h-3 w-3" aria-hidden="true" />
-              Paddle: {runtime.billingMode}
+              {runtime.billingProvider === "whop" ? "Whop" : "Paddle"}: {runtime.billingMode}
             </span>
 
             <Link

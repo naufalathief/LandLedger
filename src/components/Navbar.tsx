@@ -9,7 +9,7 @@ interface NavUser {
   id: string;
   name: string;
   email: string;
-  plan: "free" | "pro" | "brand";
+  plan: "free" | "pro" | "brand" | "team";
 }
 
 export function Navbar() {

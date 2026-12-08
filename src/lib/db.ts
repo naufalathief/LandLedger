@@ -62,7 +62,7 @@ function initSchema(db: DatabaseSync): void {
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       name TEXT NOT NULL,
-      plan TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro', 'brand')),
+      plan TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro', 'brand', 'team')),
       paddle_customer_id TEXT,
       paddle_subscription_id TEXT,
       subscription_status TEXT NOT NULL DEFAULT 'inactive',
@@ -120,6 +120,43 @@ function initSchema(db: DatabaseSync): void {
       processed_at TEXT NOT NULL
     );
   `);
+
+  // Idempotent migration: widen legacy users.plan CHECK constraint to include 'team'
+  const usersTable = db
+    .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'`)
+    .get() as { sql?: string } | undefined;
+  if (usersTable?.sql && !usersTable.sql.includes("'team'")) {
+    db.exec(`
+      PRAGMA foreign_keys = OFF;
+      BEGIN TRANSACTION;
+      CREATE TABLE users_new (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        name TEXT NOT NULL,
+        plan TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro', 'brand', 'team')),
+        paddle_customer_id TEXT,
+        paddle_subscription_id TEXT,
+        subscription_status TEXT NOT NULL DEFAULT 'inactive',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      INSERT INTO users_new (
+        id, email, password_hash, name, plan,
+        paddle_customer_id, paddle_subscription_id, subscription_status,
+        created_at, updated_at
+      )
+      SELECT
+        id, email, password_hash, name, plan,
+        paddle_customer_id, paddle_subscription_id, subscription_status,
+        created_at, updated_at
+      FROM users;
+      DROP TABLE users;
+      ALTER TABLE users_new RENAME TO users;
+      COMMIT;
+      PRAGMA foreign_keys = ON;
+    `);
+  }
 }
 
 export function getDb(): DatabaseSync {

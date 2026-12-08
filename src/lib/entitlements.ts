@@ -1,4 +1,4 @@
-export type PlanTier = "free" | "pro" | "brand";
+export type PlanTier = "free" | "pro" | "brand" | "team";
 
 export interface PlanEntitlements {
   tier: PlanTier;
@@ -46,10 +46,21 @@ export const PLAN_ENTITLEMENTS: Record<PlanTier, PlanEntitlements> = {
     canUseAllAllocationMethods: true,
     prioritySupport: true,
   },
+  team: {
+    tier: "team",
+    displayName: "LandedLedger Team",
+    monthlyPriceUsd: 49,
+    annualPriceUsd: 468,
+    maxSavedShipments: null,
+    maxSkusPerShipment: null,
+    canExportCsv: true,
+    canUseAllAllocationMethods: true,
+    prioritySupport: true,
+  },
 };
 
 export function getEntitlements(plan: string | undefined | null): PlanEntitlements {
-  if (plan === "pro" || plan === "brand") {
+  if (plan === "pro" || plan === "brand" || plan === "team") {
     return PLAN_ENTITLEMENTS[plan];
   }
   return PLAN_ENTITLEMENTS.free;

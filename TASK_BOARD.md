@@ -9,7 +9,7 @@
 
 ## Active Sprint / Queue
 
-*(Empty — ready for Team Leader to create Ticket `T-009`.)*
+*(Empty — ready for Team Leader to create Ticket `T-010`.)*
 
 ---
 
@@ -51,3 +51,4 @@
 | `T-006` | Publish Paddle-Compliant `/refund` Page & Update `/terms`, `/privacy` & Footer | `a6528dc` | 2026-12-09 |
 | `T-007` | Upgrade `/studio` into Solo-Founder Mission Control | `0b6164e` | 2026-12-09 |
 | `T-008` | Enforce CEO-Standard Autonomous Execution across 6 Divisions & `/studio` Copy Prompt | `pending` | 2026-12-09 |
+| `T-009` | Autonomous External Service Browser Protocol & `$0` Whop Billing Integration (Products, Checkout, Webhook & Railway Vars) | `pending` | 2026-12-09 |
