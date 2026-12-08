@@ -12,5 +12,6 @@
 ## Strict Guardrails
 - **NEVER** edit application source code in `src/`, `tests/`, or `Dockerfile`. If a production bug is discovered, log a concise `TODO` ticket in `TASK_BOARD.md` for `dev`.
 - **NEVER** expose `.env`, API keys, or SQLite `.db` contents to Playwright MCP or any external tool.
-- **Monitor Sync:** Always run `python scripts/studio_monitor.py` before committing updates to `OPS_BOARD.md` so `STUDIO_STATUS.md` and `src/data/studio-status.json` stay current.
-- Follow the **Fail-Loud Max 2 Retries** rule in `.agents/README.md`.
+- **Zero-Placeholder & Source-of-Truth Rule:** Never leave `[INSERT_...]` placeholders when values exist in `OPS_BOARD.md` or `CHANGELOG.md`.
+- **Autonomous End-to-End Definition of Done:** Execute → self-audit (no leftover `TODO`/`[INSERT_` placeholders; `src/` untouched) → update `OPS_BOARD.md` → run `python scripts/studio_monitor.py` → `git commit` + `git push origin main` (unless blocked by a missing external secret/credential → Fail-Loud `BLOCKED`) → report a concise executive summary of what is live/pushed.
+- Follow the **Fail-Loud Max 2 Retries** and **CEO-Standard Autonomous Execution** rules in `.agents/README.md`.

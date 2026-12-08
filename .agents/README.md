@@ -36,7 +36,7 @@ Divisions NEVER rely on long cross-chat summaries. All inter-division handoffs h
 ## 3. Token Management & Graphify-First Rules (MANDATORY)
 
 1. **Graphify-First Exploration (`dev` only):** Before opening any file in `src/`, ALWAYS read `graphify-out/GRAPH_REPORT.md` or run `python -m graphify query "<question>"` / `python -m graphify explain "<symbol>"` to pinpoint exact files and line ranges. Never read entire files >200 lines when a targeted line range suffices.
-2. **Strict Code Isolation (Non-Dev Divisions):** `marketing`, `product`, `revenue`, and `compliance` are **FORBIDDEN** from reading or editing `src/` or `tests/`. They read `CHANGELOG.md` and their own boards only. `ops` may inspect live URLs and `OPS_BOARD.md`, and logs production bugs as `TODO` tickets in `TASK_BOARD.md`—never editing `src/`.
+2. **Strict Code Isolation (Non-Dev Divisions):** `marketing`, `product`, `revenue`, and `compliance` are **FORBIDDEN** from reading or editing `src/` or `tests/`. They read `CHANGELOG.md`, `OPS_BOARD.md` (for verified production URLs), and their own boards only. `ops` may inspect live URLs and `OPS_BOARD.md`, and logs production bugs as `TODO` tickets in `TASK_BOARD.md`—never editing `src/`.
 3. **Diff-Only Audit (`dev` QA & Source Control):** Audit strictly via `git diff`, `git status`, and verification command outputs. Do NOT re-read unchanged files.
 4. **Graph Refresh (`dev` Source Control):** After pushing a completed ticket, run `python -m graphify update .` (AST-only, zero LLM cost) so the next ticket starts with a fresh map.
 5. **Concise Handoffs:** Keep all board handoff notes bulleted and **under 10 lines per role**.
@@ -67,4 +67,14 @@ When invoking any MCP server (**Playwright MCP**, **Context7 MCP**, etc.):
 - **Stack:** Next.js 15 (`output: "standalone"`), React 19, TypeScript (strict), Tailwind CSS v4, Zod, embedded `node:sqlite` (`/app/data/landedledger.db`), Vitest.
 - **Railway Docker Guardrails:** NEVER add `VOLUME` directives to `Dockerfile`; never `COPY` non-existent directories.
 - **Standard Dev Verification Commands:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-- **Zero-Token Health Check:** ALWAYS run `python scripts/studio_monitor.py` before committing any board update so `STUDIO_STATUS.md` and `src/data/studio-status.json` (used by `/studio`) stay synced.
+---
+
+## 7. CEO-Standard Autonomous Execution (MANDATORY)
+
+1. **Zero-Placeholder & Source-of-Truth Rule:** Agents are **FORBIDDEN** from leaving `[INSERT_...]` placeholders when the value already exists in repo source-of-truth files (`OPS_BOARD.md` for live production URL, `src/lib/legal.ts` for entity name & support email, `CHANGELOG.md` for shipped features). Always resolve and replace them automatically.
+2. **Autonomous End-to-End Definition of Done:** Every division execution MUST complete the full lifecycle before reporting back to the CEO/Owner:
+   1. Execute the assigned ticket completely.
+   2. Run a self-audit (search for leftover `TODO` / `[INSERT_` placeholders and verify code-isolation rules).
+   3. Update the division board and run `python scripts/studio_monitor.py` to refresh `STUDIO_STATUS.md` and `src/data/studio-status.json`.
+   4. Stage, `git commit`, and `git push origin main` automatically (unless blocked by a missing external secret/credential, in which case follow Fail-Loud `BLOCKED`).
+   5. Report back with a concise executive summary of what is already live/pushed—never ask the CEO to run follow-up cleanup or push commands.

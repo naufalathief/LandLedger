@@ -17,7 +17,7 @@ Quick question: when you import mixed shipments from your supplier, how are you 
 
 I built a lightweight browser workbench called **LandedLedger** specifically to replace fragile landed-cost spreadsheets—it allocates shared logistics by weight, CBM, or value, lets you simulate +15–25% tariff spikes, and reverse-calculates the retail price needed to hit your target net margin.
 
-No pitch deck—you can test it on a sample PO in 60 seconds without creating an account: [INSERT_LIVE_URL]/app
+No pitch deck—you can test it on a sample PO in 60 seconds without creating an account: https://landledger-production-b5fab0f0.up.railway.app/app
 
 If you want, I'm happy to jump on a 10-minute call and run your last freight invoice through it together.
 
@@ -39,7 +39,7 @@ One recurring headache founders mention is calculating true landed cost per SKU 
 
 I built **LandedLedger** as a flat-rate ($0 Free / $19/mo Pro) workbench with 1-click Shopify `Cost per item` CSV export and a full per-SKU cost waterfall.
 
-You can try it with zero signup here: [INSERT_LIVE_URL]/app. Would love to hear if a tool like this fits your clients' PO workflow—or what accounting edge cases you'd want it to handle.
+You can try it with zero signup here: https://landledger-production-b5fab0f0.up.railway.app/app. Would love to hear if a tool like this fits your clients' PO workflow—or what accounting edge cases you'd want it to handle.
 
 Best,  
 [Your Name]  
@@ -64,7 +64,7 @@ Talk soon,
 ### Follow-Up 1 (Day 4 — Value Nudge)
 Hi [First Name],
 
-Quick follow-up in case this got buried—I added a live 3-SKU preview right on the homepage ([INSERT_LIVE_URL]) so you can toggle Weight vs. Value allocation and a +25% tariff shock in two clicks.
+Quick follow-up in case this got buried—I added a live 3-SKU preview right on the homepage (https://landledger-production-b5fab0f0.up.railway.app) so you can toggle Weight vs. Value allocation and a +25% tariff shock in two clicks.
 
 If you're happy with your current spreadsheet setup, no worries at all—just let me know and I won't bug you again.
 
@@ -74,7 +74,7 @@ Best,
 ### Follow-Up 2 (Day 9 — Graceful Breakup)
 Hi [First Name],
 
-Last note from me—I'll assume landed cost spreadsheets aren't a priority for [Brand Name] right now. If tariff changes or a new container quote ever make it annoying, LandedLedger is always free to test at [INSERT_LIVE_URL]/app.
+Last note from me—I'll assume landed cost spreadsheets aren't a priority for [Brand Name] right now. If tariff changes or a new container quote ever make it annoying, LandedLedger is always free to test at https://landledger-production-b5fab0f0.up.railway.app/app.
 
 Wishing you a strong quarter!  
 [Your Name]
@@ -88,7 +88,7 @@ Wishing you a strong quarter!
 
 Hi [First Name],
 
-Welcome to LandedLedger! You can open your workbench anytime here: [INSERT_LIVE_URL]/app.
+Welcome to LandedLedger! You can open your workbench anytime here: https://landledger-production-b5fab0f0.up.railway.app/app.
 
 **Fastest way to get value today:**
 1. Click **New PO** and enter 2–3 SKUs from your last shipment (FOB cost, qty, weight or CBM, duty %).
@@ -113,7 +113,7 @@ When auditing multi-SKU shipments, two things catch founders off guard most ofte
 1. **Tariff & Freight Spikes:** A +15% duty hike or 1.5x freight surge rarely hurts every SKU equally—heavier or lower-margin SKUs flip negative first. Try dragging the **Tariff & Freight Shock** sliders in your workbench to spot your break-even ceiling before placing your next order.
 2. **Fixed Payment Fees ($0.30/order) + Return Rates:** On accessories under $20, fixed processing fees and a 6–8% return rate compress net margin far more than percentage-only spreadsheets show.
 
-Open your saved shipment here: [INSERT_LIVE_URL]/app.
+Open your saved shipment here: https://landledger-production-b5fab0f0.up.railway.app/app.
 
 Best,  
 [Your Name]  
@@ -132,7 +132,7 @@ If you're managing more than one active purchase order or more than 3 SKUs per s
 - Full per-SKU **Financial Ledger CSV export**
 - Zero order-volume overages as your store grows
 
-Compare plans here: [INSERT_LIVE_URL]/pricing.
+Compare plans here: https://landledger-production-b5fab0f0.up.railway.app/pricing.
 
 And if you're staying on the Free Starter plan for now, I'd genuinely love to know: is there a specific feature missing that would make LandedLedger a must-have for your brand? Just hit reply.
 

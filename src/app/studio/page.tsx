@@ -93,15 +93,18 @@ function getRuntimeHealth(): { dbOk: boolean; billingMode: "live" | "sandbox" | 
   return { dbOk, billingMode: billing.mode };
 }
 
+const AUTONOMOUS_DOD_FOOTER =
+  "Autonomous Definition of Done: resolve all placeholders from repo source-of-truth files (OPS_BOARD.md, CHANGELOG.md, src/lib/legal.ts), self-audit for leftover TODO/[INSERT_ placeholders, update the board, run `python scripts/studio_monitor.py`, and `git commit` + `git push origin main` before reporting a concise executive summary.";
+
 function buildAgentPrompt(ticket: StudioTicket): string {
   const div = DIVISIONS.find(
     (d) => d.key.toLowerCase() === ticket.division.toLowerCase()
   );
   const sop = div?.sop ?? ".agents/README.md";
   if (ticket.division.toLowerCase() === "product") {
-    return `Read ${sop}. Review ${ticket.id} from ${ticket.board} ("${ticket.title}") and draft a focused TODO ticket in TASK_BOARD.md if ready.`;
+    return `Read ${sop}. Review ${ticket.id} from ${ticket.board} ("${ticket.title}") and draft a focused TODO ticket in TASK_BOARD.md if ready. ${AUTONOMOUS_DOD_FOOTER}`;
   }
-  return `Read ${sop}. Execute ${ticket.id} from ${ticket.board} ("${ticket.title}"). Update the board and run python scripts/studio_monitor.py when done.`;
+  return `Read ${sop}. Execute ${ticket.id} from ${ticket.board} ("${ticket.title}"). ${AUTONOMOUS_DOD_FOOTER}`;
 }
 
 function statusBadgeClass(status: string): string {
