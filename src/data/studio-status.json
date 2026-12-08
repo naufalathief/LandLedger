@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-09T00:28:00",
-  "generatedDisplay": "2026-12-09 00:28",
+  "generatedAt": "2026-12-09T00:40:49",
+  "generatedDisplay": "2026-12-09 00:40",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
   "counts": {
-    "totalTickets": 11,
+    "totalTickets": 12,
     "boardsScanned": 5,
     "redFlags": 0,
     "staleTickets": 0,
     "missingSops": 0,
-    "dirtyGitPaths": 5
+    "dirtyGitPaths": 7
   },
   "alerts": {
     "redFlags": [],
     "staleTickets": [],
     "missingAssets": [],
-    "dirtyGitCount": 5
+    "dirtyGitCount": 7
   },
   "tickets": [
     {
@@ -63,6 +63,15 @@
       "owner": "Commit a0322e1"
     },
     {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-006",
+      "title": "Publish Paddle-Compliant `/refund` Page & Update `/terms`, `/privacy` & Footer",
+      "status": "DONE",
+      "updated": "2026-12-09",
+      "owner": "Commit a6528dc"
+    },
+    {
       "division": "Ops",
       "board": "OPS_BOARD.md",
       "id": "OPS-001",
@@ -85,9 +94,9 @@
       "board": "COMPLIANCE_LOG.md",
       "id": "CMP-001",
       "title": "Paddle verification checklist \u2014 ToS, Privacy, Refund Policy, Live Domain & Support Email",
-      "status": "TODO",
-      "updated": "2026-12-08 22:34",
-      "owner": "Owner / Awaiting live domain + Paddle application"
+      "status": "IN PROGRESS",
+      "updated": "2026-12-09 00:40",
+      "owner": "Owner / `T-006` published; remaining blocker: Custom Domain + Paddle account application"
     },
     {
       "division": "Product",

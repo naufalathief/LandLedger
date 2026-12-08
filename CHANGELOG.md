@@ -6,6 +6,10 @@ Concise 3-line release log maintained by Dev Source Control (`.agents/dev/04-sou
 
 ## 2026-12-09
 
+### [T-006] Paddle-Compliant `/refund`, `/terms`, `/privacy` & Centralized Legal Config (`a6528dc`)
+- **What Changed:** Created `src/lib/legal.ts` (`LandLedger` / `landledgercorp@gmail.com`), published standalone `/refund` (14-day refund guarantee + Paddle.com MoR), updated `/terms` and `/privacy` (30-day GDPR/CCPA deletion SLA), added Footer `Refund Policy` link, and added `/refund` to `sitemap.ts` & `robots.ts`.
+- **Area:** Legal & Compliance (`/refund`, `/terms`, `/privacy`, `Footer`, `COMPLIANCE_LOG.md`).
+
 ### [T-005] Auth Email Normalization & SQLite Railway Volume Audit (`a0322e1`)
 - **What Changed:** Enforced `.trim().toLowerCase()` on email inputs across both Zod schemas (`signupSchema`, `loginSchema`) and `/api/auth/signup` + `/api/auth/login`, added Vitest regression coverage (16/16), and verified production SQLite path (`/app/data/landedledger.db` → Railway Volume mount `/app/data`).
 - **Area:** Auth API (`signup`, `login`), Validation, Vitest Suite.

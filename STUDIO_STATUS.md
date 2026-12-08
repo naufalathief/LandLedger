@@ -1,6 +1,6 @@
 # LandedLedger — Studio Status Dashboard
 
-**Generated:** `2026-12-09 00:28` by `python scripts/studio_monitor.py` (Zero-Token Local Monitor)  
+**Generated:** `2026-12-09 00:40` by `python scripts/studio_monitor.py` (Zero-Token Local Monitor)  
 **Overall Health:** **WARNING (ATTENTION NEEDED)**
 
 ---
@@ -14,9 +14,10 @@
 | Dev | `TASK_BOARD.md` | `T-003` | SaaS Shipments Sidebar, Visual Cost/Profit Breakdown Bar & 19 Global Currencies | **DONE** | `2026-12-08` | Commit b2f9513 |
 | Dev | `TASK_BOARD.md` | `T-004` | Remote Studio Monitoring (`/studio` Protected Dashboard + GitHub Actions) | **DONE** | `2026-12-09` | Commit c16484e |
 | Dev | `TASK_BOARD.md` | `T-005` | Audit SQLite Production Path & Enforce Auth Email Normalization | **DONE** | `2026-12-09` | Commit a0322e1 |
+| Dev | `TASK_BOARD.md` | `T-006` | Publish Paddle-Compliant `/refund` Page & Update `/terms`, `/privacy` & Footer | **DONE** | `2026-12-09` | Commit a6528dc |
 | Ops | `OPS_BOARD.md` | `OPS-001` | Verify Railway auto-deploy & live mobile smoke test (`/`, `/app`, `/pricing`, `/api/health`) | **DONE** | `2026-12-09 00:00` | Ops (`LIVE VERIFIED`) |
 | Marketing | `MARKETING_BOARD.md` | `MKT-001` | Draft launch & T-001/T-002/T-003 update copy (Reddit, X, LinkedIn, Product Hunt) | **TODO** | `2026-12-08 22:34` | Marketing / Ready after live URL verified |
-| Compliance | `COMPLIANCE_LOG.md` | `CMP-001` | Paddle verification checklist — ToS, Privacy, Refund Policy, Live Domain & Support Email | **TODO** | `2026-12-08 22:34` | Owner / Awaiting live domain + Paddle application |
+| Compliance | `COMPLIANCE_LOG.md` | `CMP-001` | Paddle verification checklist — ToS, Privacy, Refund Policy, Live Domain & Support Email | **IN PROGRESS** | `2026-12-09 00:40` | Owner / `T-006` published; remaining blocker: Custom Domain + Paddle account application |
 | Product | `ROADMAP.md` | `T-003` | Shipments Sidebar, Visual Cost Breakdown Bar & 19 Global Currencies | **DONE** | `2026-12-08 22:21` | Dev (`b2f9513`) |
 | Product | `ROADMAP.md` | `T-004` | Bulk SKU CSV Import & Supplier Quote Paste (V1.1 Candidate) | **TODO** | `2026-12-08 22:34` | Product / Pending user feedback in `FEEDBACK_LOG.md` |
 | Product | `ROADMAP.md` | `T-005` | Multi-Currency FX Rate Conversion (Supplier Currency → Selling Currency) | **TODO** | `2026-12-08 22:34` | Product / Hypothesis — validate with first 10 founders |
@@ -26,4 +27,4 @@
 - **Red Flags (`BLOCKED` / `QA FAILED` / `ERROR`):** None
 - **Stale `IN PROGRESS` Tickets (>2h):** None
 - **All 6 Division SOPs & 5 Root Boards:** Present
-- **Git Working Tree:** DIRTY (5 uncommitted path(s) — review before starting a new agent run)
+- **Git Working Tree:** DIRTY (7 uncommitted path(s) — review before starting a new agent run)
