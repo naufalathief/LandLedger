@@ -1,6 +1,6 @@
 # LandedLedger — Studio Status Dashboard
 
-**Generated:** `2026-12-09 00:11` by `python scripts/studio_monitor.py` (Zero-Token Local Monitor)  
+**Generated:** `2026-12-09 00:28` by `python scripts/studio_monitor.py` (Zero-Token Local Monitor)  
 **Overall Health:** **WARNING (ATTENTION NEEDED)**
 
 ---
@@ -13,6 +13,7 @@
 | Dev | `TASK_BOARD.md` | `T-002` | Fix Mobile Responsive Layout & KPI Overflow on `/app` Workbench | **DONE** | `2026-12-08` | Commit d881b36 |
 | Dev | `TASK_BOARD.md` | `T-003` | SaaS Shipments Sidebar, Visual Cost/Profit Breakdown Bar & 19 Global Currencies | **DONE** | `2026-12-08` | Commit b2f9513 |
 | Dev | `TASK_BOARD.md` | `T-004` | Remote Studio Monitoring (`/studio` Protected Dashboard + GitHub Actions) | **DONE** | `2026-12-09` | Commit c16484e |
+| Dev | `TASK_BOARD.md` | `T-005` | Audit SQLite Production Path & Enforce Auth Email Normalization | **DONE** | `2026-12-09` | Commit a0322e1 |
 | Ops | `OPS_BOARD.md` | `OPS-001` | Verify Railway auto-deploy & live mobile smoke test (`/`, `/app`, `/pricing`, `/api/health`) | **DONE** | `2026-12-09 00:00` | Ops (`LIVE VERIFIED`) |
 | Marketing | `MARKETING_BOARD.md` | `MKT-001` | Draft launch & T-001/T-002/T-003 update copy (Reddit, X, LinkedIn, Product Hunt) | **TODO** | `2026-12-08 22:34` | Marketing / Ready after live URL verified |
 | Compliance | `COMPLIANCE_LOG.md` | `CMP-001` | Paddle verification checklist — ToS, Privacy, Refund Policy, Live Domain & Support Email | **TODO** | `2026-12-08 22:34` | Owner / Awaiting live domain + Paddle application |

@@ -6,6 +6,10 @@ Concise 3-line release log maintained by Dev Source Control (`.agents/dev/04-sou
 
 ## 2026-12-09
 
+### [T-005] Auth Email Normalization & SQLite Railway Volume Audit (`a0322e1`)
+- **What Changed:** Enforced `.trim().toLowerCase()` on email inputs across both Zod schemas (`signupSchema`, `loginSchema`) and `/api/auth/signup` + `/api/auth/login`, added Vitest regression coverage (16/16), and verified production SQLite path (`/app/data/landedledger.db` → Railway Volume mount `/app/data`).
+- **Area:** Auth API (`signup`, `login`), Validation, Vitest Suite.
+
 ### [T-004] Remote Studio Monitoring (`/studio` Dashboard + GitHub Actions) (`c16484e`)
 - **What Changed:** Upgraded `scripts/studio_monitor.py` to export `src/data/studio-status.json`, added key-protected mobile-friendly `/studio` Server Component dashboard (`403` without `STUDIO_MONITOR_KEY`), and added `.github/workflows/studio-monitor.yml` for push-triggered health alerts.
 - **Area:** Remote Studio Ops (`/studio`), `scripts/studio_monitor.py`, GitHub Actions, `.agents/`.

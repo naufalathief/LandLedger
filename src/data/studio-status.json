@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-09T00:11:13",
-  "generatedDisplay": "2026-12-09 00:11",
+  "generatedAt": "2026-12-09T00:28:00",
+  "generatedDisplay": "2026-12-09 00:28",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
   "counts": {
-    "totalTickets": 10,
+    "totalTickets": 11,
     "boardsScanned": 5,
     "redFlags": 0,
     "staleTickets": 0,
@@ -52,6 +52,15 @@
       "status": "DONE",
       "updated": "2026-12-09",
       "owner": "Commit c16484e"
+    },
+    {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-005",
+      "title": "Audit SQLite Production Path & Enforce Auth Email Normalization",
+      "status": "DONE",
+      "updated": "2026-12-09",
+      "owner": "Commit a0322e1"
     },
     {
       "division": "Ops",

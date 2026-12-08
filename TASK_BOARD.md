@@ -9,7 +9,7 @@
 
 ## Active Sprint / Queue
 
-*(Empty — ready for Team Leader to create Ticket `T-005`.)*
+*(Empty — ready for Team Leader to create Ticket `T-006`.)*
 
 ---
 
@@ -47,3 +47,4 @@
 | `T-002` | Fix Mobile Responsive Layout & KPI Overflow on `/app` Workbench | `d881b36` | 2026-12-08 |
 | `T-003` | SaaS Shipments Sidebar, Visual Cost/Profit Breakdown Bar & 19 Global Currencies | `b2f9513` | 2026-12-08 |
 | `T-004` | Remote Studio Monitoring (`/studio` Protected Dashboard + GitHub Actions) | `c16484e` | 2026-12-09 |
+| `T-005` | Audit SQLite Production Path & Enforce Auth Email Normalization | `a0322e1` | 2026-12-09 |
