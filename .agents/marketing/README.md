@@ -1,10 +1,12 @@
 # Division 03: Growth & Marketing (`.agents/marketing/`)
 
-**Status:** Active  
+**Status:** PAUSED  
 **Primary Boards:** `MARKETING_BOARD.md`, `CHANGELOG.md`  
 **Asset Output Folder:** `/marketing/`
 
 ---
+
+> **`PAUSED` — Safe Mode (CEO directive, T-010, 2026-12-09).** This division and all outreach / auto-posting tickets are paused. Social scraping, automated posting, DMs, and any external platform publishing are **PROHIBITED** until the CEO explicitly unpauses the division. Autonomous runs MUST skip this division entirely.
 
 ## Roles
 - **Growth & SEO Strategist (`.agents/marketing/01-growth-seo-strategist.md`):** Plans launch campaigns, SEO landed-cost content, distribution channels, and conversion experiments.

@@ -10,6 +10,8 @@ import {
   verifyWhopWebhookSignature,
 } from "@/lib/billing";
 import { POST as webhookPost } from "@/app/api/billing/webhook/route";
+import { POST as signupPost } from "@/app/api/auth/signup/route";
+import { claimPendingEntitlementWithProof } from "@/lib/billing-ledger";
 
 function signWhopPayload(
   rawBody: string,
@@ -22,6 +24,55 @@ function signWhopPayload(
     .update(`${webhookId}.${timestampSeconds}.${rawBody}`)
     .digest("base64");
   return `v1,${sig}`;
+}
+
+const TEST_SECRET = "ws_test_secret_abc123";
+
+function sendWhopEvent(
+  payload: Record<string, unknown>,
+  opts: { webhookId?: string; timestamp?: number; signature?: string } = {}
+) {
+  const body = JSON.stringify(payload);
+  const webhookId = opts.webhookId ?? String(payload.id);
+  const ts = opts.timestamp ?? Math.floor(Date.now() / 1000);
+  return webhookPost(
+    new Request("http://localhost:3000/api/billing/webhook", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "webhook-id": webhookId,
+        "webhook-timestamp": String(ts),
+        "webhook-signature":
+          opts.signature ?? signWhopPayload(body, TEST_SECRET, webhookId, ts),
+      },
+      body,
+    })
+  );
+}
+
+function insertUser(email: string, plan = "free"): string {
+  const id = crypto.randomUUID();
+  const nowIso = new Date().toISOString();
+  getDb()
+    .prepare(
+      `INSERT INTO users (id, email, password_hash, name, plan, subscription_status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'inactive', ?, ?)`
+    )
+    .run(id, email, hashPassword("StrongPass!2026"), "Buyer", plan, nowIso, nowIso);
+  return id;
+}
+
+function getUser(id: string) {
+  return getDb()
+    .prepare(
+      `SELECT plan, subscription_status, billing_updated_at, whop_membership_id FROM users WHERE id = ?`
+    )
+    .get(id) as {
+    plan: string;
+    subscription_status: string;
+    billing_updated_at: string | null;
+    whop_membership_id: string | null;
+  };
 }
 
 describe("Whop Billing Integration (Signature, Tier Mapping, Normalization & Webhook Sync)", () => {
@@ -293,5 +344,183 @@ describe("Whop Billing Integration (Signature, Tier Mapping, Normalization & Web
       .get(userId) as { plan: string; subscription_status: string };
     expect(afterDown.plan).toBe("free");
     expect(afterDown.subscription_status).toBe("inactive");
+  });
+
+  describe("T-010 hardening", () => {
+    it("atomic idempotency ledger: duplicate webhook returns { ok: true, deduplicated: true } without mutating twice", async () => {
+      const userId = insertUser("dup@brand.co");
+      const payload = {
+        id: "evt_dup_1",
+        type: "payment.succeeded",
+        data: { plan_id: "plan_pro_m", membership_id: "mem_A", user: { email: "dup@brand.co" } },
+      };
+      const first = await sendWhopEvent(payload);
+      expect(first.status).toBe(200);
+      expect(getUser(userId).plan).toBe("pro");
+
+      // Manually downgrade; a replayed duplicate must NOT re-apply the upgrade.
+      getDb().prepare(`UPDATE users SET plan = 'free' WHERE id = ?`).run(userId);
+      const retry = await sendWhopEvent(payload);
+      expect(retry.status).toBe(200);
+      const body = await retry.json();
+      expect(body.ok).toBe(true);
+      expect(body.deduplicated).toBe(true);
+      expect(getUser(userId).plan).toBe("free");
+
+      const ledger = getDb()
+        .prepare(`SELECT event_id, provider, event_type, payload_hash, processed_at FROM billing_events WHERE event_id = ?`)
+        .all("evt_dup_1") as Array<{ provider: string; payload_hash: string; event_type: string }>;
+      expect(ledger).toHaveLength(1);
+      expect(ledger[0].provider).toBe("whop");
+      expect(ledger[0].event_type).toBe("payment.succeeded");
+      expect(ledger[0].payload_hash).toMatch(/^[a-f0-9]{64}$/);
+    });
+
+    it("rejects out-of-order downgrades that would revoke a newer active membership", async () => {
+      const userId = insertUser("order@brand.co");
+      const t0 = Date.now();
+      // New team membership B activated at t0
+      await sendWhopEvent({
+        id: "evt_order_valid_B",
+        type: "membership.went_valid",
+        timestamp: new Date(t0).toISOString(),
+        data: { id: "mem_B", plan_id: "plan_team_m", user: { email: "order@brand.co" } },
+      });
+      expect(getUser(userId).plan).toBe("team");
+      expect(getUser(userId).whop_membership_id).toBe("mem_B");
+
+      // Delayed invalidation for OLD membership A arrives later
+      const staleMembership = await sendWhopEvent({
+        id: "evt_order_invalid_A",
+        type: "membership.went_invalid",
+        timestamp: new Date(t0 + 1000).toISOString(),
+        data: { id: "mem_A", plan_id: "plan_pro_m", user: { email: "order@brand.co" } },
+      });
+      expect((await staleMembership.json()).outcome).toBe("ignored_stale_membership");
+      expect(getUser(userId).plan).toBe("team");
+
+      // Delayed deactivation of the SAME membership but timestamped BEFORE the activation
+      const outOfOrder = await sendWhopEvent({
+        id: "evt_order_deactivated_old",
+        type: "membership.deactivated",
+        timestamp: new Date(t0 - 60_000).toISOString(),
+        data: { id: "mem_B", plan_id: "plan_team_m", user: { email: "order@brand.co" } },
+      });
+      expect((await outOfOrder.json()).outcome).toBe("ignored_out_of_order");
+      expect(getUser(userId).plan).toBe("team");
+      expect(getUser(userId).subscription_status).toBe("active");
+
+      // A genuinely newer invalidation of the current membership still downgrades
+      await sendWhopEvent({
+        id: "evt_order_invalid_B",
+        type: "membership.went_invalid",
+        timestamp: new Date(t0 + 5000).toISOString(),
+        data: { id: "mem_B", plan_id: "plan_team_m", user: { email: "order@brand.co" } },
+      });
+      expect(getUser(userId).plan).toBe("free");
+    });
+
+    it("persists unclaimed payments in pending_entitlements and auto-provisions the tier on signup", async () => {
+      const res = await sendWhopEvent({
+        id: "evt_pending_1",
+        type: "payment.succeeded",
+        data: { plan_id: "plan_team_y", membership_id: "mem_P", user: { email: " Late@Buyer.io " } },
+      });
+      expect((await res.json()).outcome).toBe("pending_unclaimed");
+      const pending = getDb()
+        .prepare(`SELECT email, tier, membership_id, event_id FROM pending_entitlements WHERE email = ?`)
+        .get("late@buyer.io") as { tier: string; membership_id: string; event_id: string };
+      expect(pending.tier).toBe("team");
+      expect(pending.membership_id).toBe("mem_P");
+      expect(pending.event_id).toBe("evt_pending_1");
+
+      const signupRes = await signupPost(
+        new Request("http://localhost:3000/api/auth/signup", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.77" },
+          body: JSON.stringify({ email: "LATE@buyer.io", password: "StrongPass!2026", name: "Late" }),
+        })
+      );
+      expect(signupRes.status).toBe(201);
+      const signupBody = await signupRes.json();
+      expect(signupBody.claimedTier).toBe("team");
+
+      const user = getDb()
+        .prepare(`SELECT plan, subscription_status, whop_membership_id FROM users WHERE email = ?`)
+        .get("late@buyer.io") as { plan: string; subscription_status: string; whop_membership_id: string };
+      expect(user.plan).toBe("team");
+      expect(user.subscription_status).toBe("active");
+      expect(user.whop_membership_id).toBe("mem_P");
+      const remaining = getDb()
+        .prepare(`SELECT COUNT(*) AS n FROM pending_entitlements`)
+        .get() as { n: number };
+      expect(Number(remaining.n)).toBe(0);
+    });
+
+    it("Claim Purchase requires matching email + membership ID proof for email mismatches", async () => {
+      await sendWhopEvent({
+        id: "evt_claim_1",
+        type: "payment.succeeded",
+        data: { plan_id: "plan_pro_m", membership_id: "mem_CLAIM", user: { email: "other@inbox.io" } },
+      });
+      const userId = insertUser("signedin@brand.co");
+      const db = getDb();
+      expect(claimPendingEntitlementWithProof(db, userId, "other@inbox.io", "mem_WRONG").ok).toBe(false);
+      expect(getUser(userId).plan).toBe("free");
+      const ok = claimPendingEntitlementWithProof(db, userId, "OTHER@inbox.io", "mem_CLAIM");
+      expect(ok).toEqual({ ok: true, tier: "pro" });
+      expect(getUser(userId).plan).toBe("pro");
+    });
+
+    it.each(["refund.created", "dispute.created", "payment.chargeback", "membership.cancelled"])(
+      "revokes paid tier to free immediately on %s",
+      async (eventType) => {
+        const userId = insertUser(`revoke-${eventType}@brand.co`);
+        await sendWhopEvent({
+          id: `evt_grant_${eventType}`,
+          type: "payment.succeeded",
+          data: { plan_id: "plan_pro_y", membership_id: "mem_R", user: { email: `revoke-${eventType}@brand.co` } },
+        });
+        expect(getUser(userId).plan).toBe("pro");
+
+        const res = await sendWhopEvent({
+          id: `evt_revoke_${eventType}`,
+          type: eventType,
+          data: { membership_id: "mem_R", user: { email: `revoke-${eventType}@brand.co` } },
+        });
+        expect(res.status).toBe(200);
+        expect((await res.json()).outcome).toBe("revoked");
+        const after = getUser(userId);
+        expect(after.plan).toBe("free");
+        expect(after.subscription_status).toBe("revoked");
+
+        const outcome = getDb()
+          .prepare(`SELECT outcome FROM billing_events WHERE event_id = ?`)
+          .get(`evt_revoke_${eventType}`) as { outcome: string };
+        expect(outcome.outcome).toBe("revoked");
+      }
+    );
+
+    it("rejects invalid signatures and stale (> 300s) webhook timestamps with HTTP 401 without touching the ledger", async () => {
+      const userId = insertUser("replay@brand.co");
+      const payload = {
+        id: "evt_replay_1",
+        type: "payment.succeeded",
+        data: { plan_id: "plan_pro_m", user: { email: "replay@brand.co" } },
+      };
+      const forged = await sendWhopEvent(payload, { signature: "v1,Zm9yZ2VkLXNpZ25hdHVyZQ==" });
+      expect(forged.status).toBe(401);
+
+      const stale = await sendWhopEvent(payload, {
+        timestamp: Math.floor(Date.now() / 1000) - 301 - 5,
+      });
+      expect(stale.status).toBe(401);
+
+      expect(getUser(userId).plan).toBe("free");
+      const count = getDb()
+        .prepare(`SELECT COUNT(*) AS n FROM billing_events WHERE event_id = ?`)
+        .get("evt_replay_1") as { n: number };
+      expect(Number(count.n)).toBe(0);
+    });
   });
 });

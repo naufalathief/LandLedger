@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, CheckCircle2, ShieldCheck } from "lucide-react";
 
@@ -45,6 +45,9 @@ export function PricingClient() {
   const [userLoggedIn, setUserLoggedIn] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  // Double-click / double-buy lock: set synchronously on the first checkout click.
+  const checkoutLockRef = useRef(false);
+  const [checkoutLocked, setCheckoutLocked] = useState(false);
   const [notice, setNotice] = useState<{
     type: "info" | "success" | "error";
     text: string;
@@ -74,6 +77,7 @@ export function PricingClient() {
   }, []);
 
   async function handleCheckout(plan: "pro" | "brand") {
+    if (checkoutLockRef.current) return;
     if (!userLoggedIn) {
       setNotice({
         type: "info",
@@ -82,8 +86,11 @@ export function PricingClient() {
       return;
     }
 
+    checkoutLockRef.current = true;
+    setCheckoutLocked(true);
     setLoadingPlan(plan);
     setNotice(null);
+    let redirecting = false;
     try {
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
@@ -93,6 +100,7 @@ export function PricingClient() {
       const data = await res.json();
 
       if (res.ok && data.checkoutUrl) {
+        redirecting = true;
         window.location.href = data.checkoutUrl;
         return;
       }
@@ -116,7 +124,22 @@ export function PricingClient() {
       });
     } finally {
       setLoadingPlan(null);
+      if (!redirecting) {
+        checkoutLockRef.current = false;
+        setCheckoutLocked(false);
+      }
     }
+  }
+
+  /** Whop hosted-checkout anchors: lock all checkout buttons on the first click. */
+  function handleWhopLinkClick(e: React.MouseEvent<HTMLAnchorElement>, plan: string) {
+    if (checkoutLockRef.current) {
+      e.preventDefault();
+      return;
+    }
+    checkoutLockRef.current = true;
+    setCheckoutLocked(true);
+    setLoadingPlan(plan);
   }
 
   async function handleSandboxSwitch(plan: "free" | "pro" | "brand") {
@@ -169,6 +192,22 @@ export function PricingClient() {
   const proCheckoutHref = appendEmailPrefill(whopProBaseUrl, userEmail);
   const teamCheckoutHref = appendEmailPrefill(whopTeamBaseUrl, userEmail);
   const isTeamOrBrandActive = currentPlan === "brand" || currentPlan === "team";
+  // Double-buy block: active paid users cannot re-purchase their tier (or a lower one).
+  const isProBlocked = currentPlan === "pro" || isTeamOrBrandActive;
+  const lockedLinkClass = checkoutLocked ? " pointer-events-none opacity-60" : "";
+
+  // Reset the lock when returning via the browser back/forward cache.
+  useEffect(() => {
+    function onPageShow(e: PageTransitionEvent) {
+      if (e.persisted) {
+        checkoutLockRef.current = false;
+        setCheckoutLocked(false);
+        setLoadingPlan(null);
+      }
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
@@ -342,17 +381,19 @@ export function PricingClient() {
               ))}
             </ul>
           </div>
-          {isWhopLive && proCheckoutHref && currentPlan !== "pro" ? (
+          {isWhopLive && proCheckoutHref && !isProBlocked ? (
             <a
               href={proCheckoutHref}
-              className="mt-8 block w-full rounded-xl bg-teal-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-teal-800 transition-colors"
+              onClick={(e) => handleWhopLinkClick(e, "pro")}
+              aria-disabled={checkoutLocked}
+              className={`mt-8 block w-full rounded-xl bg-teal-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-teal-800 transition-colors${lockedLinkClass}`}
             >
-              Upgrade to Pro
+              {loadingPlan === "pro" ? "Opening Checkout..." : "Upgrade to Pro"}
             </a>
           ) : (
             <button
               type="button"
-              disabled={!isLiveBilling || loadingPlan === "pro" || currentPlan === "pro"}
+              disabled={!isLiveBilling || checkoutLocked || isProBlocked}
               onClick={() => handleCheckout("pro")}
               title={
                 !isLiveBilling
@@ -363,14 +404,16 @@ export function PricingClient() {
             >
               {currentPlan === "pro"
                 ? "Current Active Plan"
-                : !isLiveBilling
-                  ? "Billing Setup in Progress"
-                  : loadingPlan === "pro"
-                    ? "Starting Checkout..."
-                    : "Upgrade to Pro"}
+                : isTeamOrBrandActive
+                  ? "Included in Your Plan"
+                  : !isLiveBilling
+                    ? "Billing Setup in Progress"
+                    : loadingPlan === "pro"
+                      ? "Starting Checkout..."
+                      : "Upgrade to Pro"}
             </button>
           )}
-          {!isLiveBilling && currentPlan !== "pro" && (
+          {!isLiveBilling && !isProBlocked && (
             <p className="mt-2 text-center text-[11px] text-slate-500">
               Live checkout is disabled until billing activation completes.
             </p>
@@ -410,14 +453,16 @@ export function PricingClient() {
           {isWhopLive && teamCheckoutHref && !isTeamOrBrandActive ? (
             <a
               href={teamCheckoutHref}
-              className="mt-8 block w-full rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+              onClick={(e) => handleWhopLinkClick(e, "brand")}
+              aria-disabled={checkoutLocked}
+              className={`mt-8 block w-full rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800 transition-colors${lockedLinkClass}`}
             >
-              Upgrade to Team
+              {loadingPlan === "brand" ? "Opening Checkout..." : "Upgrade to Team"}
             </a>
           ) : (
             <button
               type="button"
-              disabled={!isLiveBilling || loadingPlan === "brand" || isTeamOrBrandActive}
+              disabled={!isLiveBilling || checkoutLocked || isTeamOrBrandActive}
               onClick={() => handleCheckout("brand")}
               title={
                 !isLiveBilling

@@ -9,7 +9,7 @@
 
 ## Active Sprint / Queue
 
-*(Empty — ready for Team Leader to create Ticket `T-010`.)*
+*(Empty — ready for Team Leader to create Ticket `T-011`.)*
 
 ---
 
@@ -50,5 +50,6 @@
 | `T-005` | Audit SQLite Production Path & Enforce Auth Email Normalization | `a0322e1` | 2026-12-09 |
 | `T-006` | Publish Paddle-Compliant `/refund` Page & Update `/terms`, `/privacy` & Footer | `a6528dc` | 2026-12-09 |
 | `T-007` | Upgrade `/studio` into Solo-Founder Mission Control | `0b6164e` | 2026-12-09 |
-| `T-008` | Enforce CEO-Standard Autonomous Execution across 6 Divisions & `/studio` Copy Prompt | `pending` | 2026-12-09 |
-| `T-009` | Autonomous External Service Browser Protocol & `$0` Whop Billing Integration (Products, Checkout, Webhook & Railway Vars) | `pending` | 2026-12-09 |
+| `T-008` | Enforce CEO-Standard Autonomous Execution across 6 Divisions & `/studio` Copy Prompt | `d4b68ba` | 2026-12-09 |
+| `T-009` | Autonomous External Service Browser Protocol & `$0` Whop Billing Integration (Products, Checkout, Webhook & Railway Vars) | `08a684f` | 2026-12-09 |
+| `T-010` | Harden Whop Payment Pipeline (Atomic Idempotency, Out-of-Order/Replay Guard, Pending Claim, Refund Revocation, Double-Buy Lock) & Pause Growth & Marketing (`PAUSED`) | `pending` | 2026-12-09 |

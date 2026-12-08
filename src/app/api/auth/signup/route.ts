@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { getDb, type DbUser } from "@/lib/db";
+import { getDb, runInTransaction, type DbUser } from "@/lib/db";
+import { claimPendingEntitlementByEmail } from "@/lib/billing-ledger";
 import { signupSchema } from "@/lib/validation";
 import {
   buildSessionCookie,
@@ -62,10 +63,14 @@ export async function POST(request: Request) {
   const now = new Date().toISOString();
   const passwordHash = hashPassword(parsed.data.password);
 
-  db.prepare(
-    `INSERT INTO users (id, email, password_hash, name, plan, subscription_status, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 'free', 'inactive', ?, ?)`
-  ).run(id, email, passwordHash, parsed.data.name, now, now);
+  // T-010: auto-provision any paid Whop purchase made with this email before signup.
+  const claimedTier = runInTransaction(db, () => {
+    db.prepare(
+      `INSERT INTO users (id, email, password_hash, name, plan, subscription_status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'free', 'inactive', ?, ?)`
+    ).run(id, email, passwordHash, parsed.data.name, now, now);
+    return claimPendingEntitlementByEmail(db, id, email);
+  });
 
   const created = db
     .prepare(`SELECT * FROM users WHERE id = ?`)
@@ -73,7 +78,7 @@ export async function POST(request: Request) {
 
   const session = createSession(id);
   const response = NextResponse.json(
-    { user: toPublicUser(created) },
+    { user: toPublicUser(created), claimedTier },
     { status: 201 }
   );
   response.cookies.set(buildSessionCookie(session.token, session.expiresAt));

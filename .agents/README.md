@@ -10,12 +10,17 @@ This repository operates as a lean, event-driven **6-Division Autonomous SaaS St
 | :--- | :--- | :--- | :--- |
 | **Active** | **Engineering / Dev** | `.agents/dev/` | `TASK_BOARD.md`, `CHANGELOG.md` |
 | **Active** | **Publishing & Ops** | `.agents/ops/` | `OPS_BOARD.md`, `TASK_BOARD.md` (read/log bugs only) |
-| **Active** | **Growth & Marketing** | `.agents/marketing/` | `MARKETING_BOARD.md`, `CHANGELOG.md` |
+| **PAUSED** | **Growth & Marketing** | `.agents/marketing/` | `MARKETING_BOARD.md`, `CHANGELOG.md` |
 | **Standby** | **Product & Strategy** | `.agents/product/` | `ROADMAP.md`, `FEEDBACK_LOG.md`, `TASK_BOARD.md` |
 | **Standby** | **Revenue & Customer Success** | `.agents/revenue/` | `FEEDBACK_LOG.md` |
 | **Standby** | **Legal, Finance & Compliance** | `.agents/compliance/` | `COMPLIANCE_LOG.md` |
 
 *Preserved Graphify integrations:* `.agents/rules/graphify.md` and `.agents/workflows/graphify.md`.
+
+---
+
+### PAUSED Rule (MANDATORY)
+Any division or ticket marked **`PAUSED`** (in this map, its `.agents/<division>/README.md`, or its board) MUST be skipped during autonomous runs: no execution, no outreach, no scraping, no auto-posting, and no Copy Prompt dispatch. Only the CEO may unpause it by setting the status back to `Active` / `TODO`.
 
 ---
 

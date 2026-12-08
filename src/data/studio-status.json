@@ -1,20 +1,23 @@
 {
-  "generatedAt": "2026-12-09T01:57:41",
-  "generatedDisplay": "2026-12-09 01:57",
+  "generatedAt": "2026-12-09T02:22:04",
+  "generatedDisplay": "2026-12-09 02:22",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
+  "pausedDivisions": [
+    "Marketing"
+  ],
   "counts": {
-    "totalTickets": 16,
+    "totalTickets": 19,
     "boardsScanned": 5,
     "redFlags": 0,
     "staleTickets": 0,
     "missingSops": 0,
-    "dirtyGitPaths": 21
+    "dirtyGitPaths": 20
   },
   "alerts": {
     "redFlags": [],
     "staleTickets": [],
     "missingAssets": [],
-    "dirtyGitCount": 21
+    "dirtyGitCount": 20
   },
   "tickets": [
     {
@@ -87,13 +90,22 @@
       "title": "Enforce CEO-Standard Autonomous Execution across 6 Divisions & `/studio` Copy Prompt",
       "status": "DONE",
       "updated": "2026-12-09",
-      "owner": "Commit pending"
+      "owner": "Commit d4b68ba"
     },
     {
       "division": "Dev",
       "board": "TASK_BOARD.md",
       "id": "T-009",
       "title": "Autonomous External Service Browser Protocol & `$0` Whop Billing Integration (Products, Checkout, Webhook & Railway Vars)",
+      "status": "DONE",
+      "updated": "2026-12-09",
+      "owner": "Commit 08a684f"
+    },
+    {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-010",
+      "title": "Harden Whop Payment Pipeline (Atomic Idempotency, Out-of-Order/Replay Guard, Pending Claim, Refund Revocation, Double-Buy Lock) & Pause Growth & Marketing (`PAUSED`)",
       "status": "DONE",
       "updated": "2026-12-09",
       "owner": "Commit pending"
@@ -114,7 +126,16 @@
       "title": "Draft launch & T-001/T-002/T-003 update copy (Reddit, X, LinkedIn, Product Hunt)",
       "status": "DONE",
       "updated": "2026-12-09 01:06",
-      "owner": "Marketing / Ready to publish"
+      "owner": "Marketing / Drafts only \u2014 publishing PAUSED"
+    },
+    {
+      "division": "Marketing",
+      "board": "MARKETING_BOARD.md",
+      "id": "MKT-002",
+      "title": "Publish launch copy & social outreach / auto-posting (Reddit, X, LinkedIn, Product Hunt)",
+      "status": "PAUSED",
+      "updated": "2026-12-09 02:05",
+      "owner": "CEO Safe Mode \u2014 no scraping or auto-posting until unpaused"
     },
     {
       "division": "Compliance",
@@ -133,6 +154,15 @@
       "status": "DONE",
       "updated": "2026-12-09 01:57",
       "owner": "Live (`BILLING_PROVIDER=whop` deployed on Railway; secrets stored strictly in `.env.local` & Railway Variables)"
+    },
+    {
+      "division": "Compliance",
+      "board": "COMPLIANCE_LOG.md",
+      "id": "CMP-003",
+      "title": "Whop Payment Pipeline Hardening (Atomic Idempotency, Out-of-Order/Replay Guard, Pending Claim & Refund Revocation) + Growth & Marketing Safe Mode (`PAUSED`)",
+      "status": "DONE",
+      "updated": "2026-12-09 02:21",
+      "owner": "Shipped in `T-010`; Growth & Marketing social scraping/auto-posting `PAUSED` until CEO unpauses"
     },
     {
       "division": "Product",

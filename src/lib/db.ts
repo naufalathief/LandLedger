@@ -13,8 +13,18 @@ export interface DbUser {
   paddle_customer_id: string | null;
   paddle_subscription_id: string | null;
   subscription_status: string;
+  billing_updated_at?: string | null;
+  whop_membership_id?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface DbPendingEntitlement {
+  email: string;
+  tier: PlanTier;
+  membership_id: string | null;
+  event_id: string;
+  created_at: string;
 }
 
 export interface DbShipmentRow {
@@ -111,15 +121,16 @@ function initSchema(db: DatabaseSync): void {
 
     CREATE INDEX IF NOT EXISTS idx_shipments_user_id ON shipments(user_id);
 
-    CREATE TABLE IF NOT EXISTS billing_events (
-      id TEXT PRIMARY KEY,
-      provider_event_id TEXT NOT NULL UNIQUE,
-      event_type TEXT NOT NULL,
-      user_id TEXT,
-      payload_summary TEXT,
-      processed_at TEXT NOT NULL
+    CREATE TABLE IF NOT EXISTS pending_entitlements (
+      email TEXT PRIMARY KEY,
+      tier TEXT NOT NULL,
+      membership_id TEXT,
+      event_id TEXT NOT NULL,
+      created_at TEXT NOT NULL
     );
   `);
+
+  migrateBillingEventsLedger(db);
 
   // Idempotent migration: widen legacy users.plan CHECK constraint to include 'team'
   const usersTable = db
@@ -156,6 +167,80 @@ function initSchema(db: DatabaseSync): void {
       COMMIT;
       PRAGMA foreign_keys = ON;
     `);
+  }
+
+  // Idempotent migration: billing reconciliation columns on users (T-010)
+  const userColumns = new Set(
+    (db.prepare(`PRAGMA table_info(users)`).all() as Array<{ name: string }>).map(
+      (c) => c.name
+    )
+  );
+  if (!userColumns.has("billing_updated_at")) {
+    db.exec(`ALTER TABLE users ADD COLUMN billing_updated_at TEXT`);
+  }
+  if (!userColumns.has("whop_membership_id")) {
+    db.exec(`ALTER TABLE users ADD COLUMN whop_membership_id TEXT`);
+  }
+}
+
+/**
+ * T-010 webhook idempotency ledger. Replaces the legacy T-009 `billing_events`
+ * shape (`provider_event_id`) with `event_id TEXT PRIMARY KEY`, preserving history.
+ */
+function migrateBillingEventsLedger(db: DatabaseSync): void {
+  const existingColumns = new Set(
+    (
+      db.prepare(`PRAGMA table_info(billing_events)`).all() as Array<{ name: string }>
+    ).map((c) => c.name)
+  );
+  const isLegacy = existingColumns.has("provider_event_id") && !existingColumns.has("event_id");
+
+  if (isLegacy) {
+    db.exec(`ALTER TABLE billing_events RENAME TO billing_events_legacy`);
+  }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS billing_events (
+      event_id TEXT PRIMARY KEY,
+      provider TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      payload_hash TEXT,
+      processed_at TEXT NOT NULL,
+      user_id TEXT,
+      outcome TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_billing_events_processed_at ON billing_events(processed_at);
+  `);
+
+  if (isLegacy) {
+    db.exec(`
+      INSERT OR IGNORE INTO billing_events (event_id, provider, event_type, payload_hash, processed_at, user_id, outcome)
+      SELECT provider_event_id,
+             CASE WHEN event_type LIKE 'whop:%' THEN 'whop' ELSE 'paddle' END,
+             event_type, NULL, processed_at, user_id, 'legacy'
+      FROM billing_events_legacy;
+      DROP TABLE billing_events_legacy;
+    `);
+  }
+}
+
+/**
+ * Runs `fn` inside a single `BEGIN IMMEDIATE` SQLite transaction (write lock acquired up-front),
+ * committing on success and rolling back on any thrown error.
+ */
+export function runInTransaction<T>(db: DatabaseSync, fn: () => T): T {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (err) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // ignore rollback failure (transaction already closed)
+    }
+    throw err;
   }
 }
 

@@ -8,6 +8,7 @@ Managed by Division 06: Legal, Finance & Compliance (`.agents/compliance/`). Tra
 | :--- | :--- | :--- | :--- | :--- |
 | `CMP-001` | Paddle verification checklist — ToS, Privacy, Refund Policy, Live Domain & Support Email | IN PROGRESS | 2026-12-09 00:53 | Owner / All site pages LIVE VERIFIED; remaining: Custom Domain + Paddle application |
 | `CMP-002` | `$0` Whop Merchant-of-Record Billing Activation (Products, Redirects, v1 Webhook & Railway Vars) | DONE | 2026-12-09 01:57 | Live (`BILLING_PROVIDER=whop` deployed on Railway; secrets stored strictly in `.env.local` & Railway Variables) |
+| `CMP-003` | Whop Payment Pipeline Hardening (Atomic Idempotency, Out-of-Order/Replay Guard, Pending Claim & Refund Revocation) + Growth & Marketing Safe Mode (`PAUSED`) | DONE | 2026-12-09 02:21 | Shipped in `T-010`; Growth & Marketing social scraping/auto-posting `PAUSED` until CEO unpauses |
 
 ---
 

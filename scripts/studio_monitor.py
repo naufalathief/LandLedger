@@ -33,7 +33,31 @@ REQUIRED_DIVISIONS = [
 ]
 
 RED_FLAG_STATUSES = {"BLOCKED", "QA FAILED", "ERROR"}
+PAUSED_STATUS = "PAUSED"
 STALE_THRESHOLD_HOURS = 2.0
+
+# Board division label -> .agents/<folder>/README.md
+DIVISION_FOLDERS = {
+    "Dev": "dev",
+    "Ops": "ops",
+    "Marketing": "marketing",
+    "Product": "product",
+    "Revenue": "revenue",
+    "Compliance": "compliance",
+}
+
+
+def detect_paused_divisions() -> list[str]:
+    """A division is PAUSED when its SOP README declares `**Status:** PAUSED`."""
+    paused: list[str] = []
+    for label, folder in DIVISION_FOLDERS.items():
+        readme = ROOT / ".agents" / folder / "README.md"
+        if not readme.exists():
+            continue
+        text = readme.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"\*\*Status:\*\*\s*`?PAUSED", text, re.IGNORECASE):
+            paused.append(label)
+    return paused
 
 
 def strip_code_blocks(text: str) -> str:
@@ -179,11 +203,19 @@ def main() -> int:
         if not readme.exists():
             missing_assets.append(f"Missing division SOP: `.agents/{div}/README.md`")
 
+    # PAUSED divisions: every non-DONE ticket is forced to PAUSED and skipped by autonomous runs
+    paused_divisions = detect_paused_divisions()
+    for t in all_tickets:
+        if t["division"] in paused_divisions and t["status"] != "DONE":
+            t["status"] = PAUSED_STATUS
+
     # Detect health issues
     red_flags: list[dict[str, str]] = []
     stale_tickets: list[tuple[dict[str, str], float]] = []
 
     for t in all_tickets:
+        if t["status"] == PAUSED_STATUS:
+            continue
         if t["status"] in RED_FLAG_STATUSES:
             red_flags.append(t)
         if t["status"] == "IN PROGRESS":
@@ -246,6 +278,13 @@ def main() -> int:
     else:
         lines.append("- **All 6 Division SOPs & 5 Root Boards:** Present")
 
+    if paused_divisions:
+        lines.append(
+            f"- **PAUSED Divisions (skipped by autonomous runs, Copy Prompt disabled):** {', '.join(paused_divisions)}"
+        )
+    else:
+        lines.append("- **PAUSED Divisions:** None")
+
     if dirty_files:
         lines.append(
             f"- **Git Working Tree:** DIRTY ({len(dirty_files)} uncommitted path(s) — review before starting a new agent run)"
@@ -263,6 +302,7 @@ def main() -> int:
         "generatedAt": now.isoformat(timespec="seconds"),
         "generatedDisplay": now_str,
         "overallHealth": overall_health,
+        "pausedDivisions": paused_divisions,
         "counts": {
             "totalTickets": len(all_tickets),
             "boardsScanned": len(BOARDS),
@@ -295,6 +335,7 @@ def main() -> int:
     print(f"Stale (>2h)    : {len(stale_tickets)}")
     print(f"Missing SOPs   : {len(missing_assets)}")
     print(f"Git Dirty Paths: {len(dirty_files)}")
+    print(f"Paused Divs    : {', '.join(paused_divisions) or 'None'}")
     print("-" * 64)
     for t in all_tickets:
         print(f"  [{t['status']:<11}] {t['id']:<8} ({t['division']:<10}) {t['title'][:46]}")

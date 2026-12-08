@@ -17,6 +17,11 @@ import {
 import studioStatusData from "@/data/studio-status.json";
 import { getDb } from "@/lib/db";
 import { getBillingConfigStatus } from "@/lib/billing";
+import {
+  countPendingEntitlements,
+  getRecentBillingAlerts,
+  type BillingAlert,
+} from "@/lib/billing-ledger";
 import { CopyPromptButton } from "@/components/CopyPromptButton";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +46,7 @@ interface StudioStatusSnapshot {
   generatedAt: string;
   generatedDisplay: string;
   overallHealth: string;
+  pausedDivisions?: string[];
   counts: {
     totalTickets: number;
     boardsScanned: number;
@@ -61,7 +67,7 @@ interface StudioStatusSnapshot {
 const DIVISIONS = [
   { key: "Dev", sop: ".agents/dev/README.md", label: "Engineering / Dev", tier: "Active", board: "TASK_BOARD.md" },
   { key: "Ops", sop: ".agents/ops/README.md", label: "Publishing & Ops", tier: "Active", board: "OPS_BOARD.md" },
-  { key: "Marketing", sop: ".agents/marketing/README.md", label: "Growth & Marketing", tier: "Active", board: "MARKETING_BOARD.md" },
+  { key: "Marketing", sop: ".agents/marketing/README.md", label: "Growth & Marketing", tier: "Paused", board: "MARKETING_BOARD.md" },
   { key: "Product", sop: ".agents/product/README.md", label: "Product & Strategy", tier: "Standby", board: "ROADMAP.md" },
   { key: "Revenue", sop: ".agents/revenue/README.md", label: "Revenue & CS", tier: "Standby", board: "FEEDBACK_LOG.md" },
   { key: "Compliance", sop: ".agents/compliance/README.md", label: "Legal & Compliance", tier: "Standby", board: "COMPLIANCE_LOG.md" },
@@ -85,11 +91,18 @@ function getRuntimeHealth(): {
   dbOk: boolean;
   billingProvider: "whop" | "paddle";
   billingMode: "live" | "sandbox" | "unconfigured";
+  billingAlerts: BillingAlert[];
+  pendingEntitlements: number;
 } {
   let dbOk = false;
+  let billingAlerts: BillingAlert[] = [];
+  let pendingEntitlements = 0;
   try {
-    getDb().prepare("SELECT 1").get();
+    const db = getDb();
+    db.prepare("SELECT 1").get();
     dbOk = true;
+    billingAlerts = getRecentBillingAlerts(db);
+    pendingEntitlements = countPendingEntitlements(db);
   } catch {
     dbOk = false;
   }
@@ -98,8 +111,18 @@ function getRuntimeHealth(): {
     dbOk,
     billingProvider: billing.provider,
     billingMode: billing.mode,
+    billingAlerts,
+    pendingEntitlements,
   };
 }
+
+const BILLING_ALERT_LABELS: Record<string, string> = {
+  revoked: "Revoked (refund / dispute / cancel)",
+  pending_unclaimed: "Unclaimed purchase (no matching account)",
+  ignored_out_of_order: "Ignored out-of-order event",
+  ignored_stale_membership: "Ignored stale membership event",
+  ignored_unmapped_plan: "Unmapped Whop plan ID",
+};
 
 const AUTONOMOUS_DOD_FOOTER =
   "Autonomous Definition of Done: resolve all placeholders from repo source-of-truth files (OPS_BOARD.md, CHANGELOG.md, src/lib/legal.ts), self-audit for leftover TODO/[INSERT_ placeholders, update the board, run `python scripts/studio_monitor.py`, and `git commit` + `git push origin main` before reporting a concise executive summary.";
@@ -128,6 +151,8 @@ function statusBadgeClass(status: string): string {
     case "IN PROGRESS":
     case "READY FOR QA":
       return "bg-amber-100 text-amber-900 border-amber-200";
+    case "PAUSED":
+      return "bg-violet-100 text-violet-800 border-violet-200";
     default:
       return "bg-slate-100 text-slate-700 border-slate-200";
   }
@@ -184,15 +209,28 @@ export default async function StudioDashboardPage({
     !hasRedFlags &&
     (data.counts.staleTickets > 0 || data.counts.missingSops > 0);
 
+  const pausedDivisionKeys = new Set(
+    [
+      ...(data.pausedDivisions ?? []),
+      ...DIVISIONS.filter((d) => d.tier === "Paused").map((d) => d.key),
+    ].map((k) => k.toLowerCase())
+  );
+  const isPausedTicket = (t: StudioTicket) =>
+    t.status.toUpperCase() === "PAUSED" ||
+    pausedDivisionKeys.has(t.division.toLowerCase());
+
   const openTickets = data.tickets.filter(
     (t) => t.status.toUpperCase() !== "DONE"
   );
-  const blockedTickets = openTickets.filter((t) =>
-    RED_FLAG_STATUSES.has(t.status.toUpperCase())
+  const blockedTickets = openTickets.filter(
+    (t) => !isPausedTicket(t) && RED_FLAG_STATUSES.has(t.status.toUpperCase())
   );
+  // PAUSED divisions/tickets are skipped by autonomous runs → never queued for action.
   const actionQueue = [
     ...blockedTickets,
-    ...openTickets.filter((t) => !RED_FLAG_STATUSES.has(t.status.toUpperCase())),
+    ...openTickets.filter(
+      (t) => !isPausedTicket(t) && !RED_FLAG_STATUSES.has(t.status.toUpperCase())
+    ),
   ];
 
   return (
@@ -360,6 +398,50 @@ export default async function StudioDashboardPage({
           )}
         </section>
 
+        {/* Billing Alerts: refunds/disputes/cancellations, unclaimed purchases, ignored stale events */}
+        <section
+          aria-label="Billing Alerts"
+          className={`rounded-2xl border p-4 sm:p-5 shadow-xs space-y-3 ${
+            runtime.billingAlerts.length > 0
+              ? "border-amber-300 bg-amber-50/60"
+              : "border-slate-200 bg-white"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4 text-slate-700" aria-hidden="true" />
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+                Billing Alerts ({runtime.billingAlerts.length})
+              </h2>
+            </div>
+            <span className="font-mono text-[11px] text-slate-500">
+              {runtime.pendingEntitlements} unclaimed purchase(s)
+            </span>
+          </div>
+          {runtime.billingAlerts.length === 0 ? (
+            <p className="text-xs text-slate-600">
+              No refunds, disputes, cancellations, or ignored stale webhook events.
+            </p>
+          ) : (
+            <ul className="space-y-1.5">
+              {runtime.billingAlerts.map((a) => (
+                <li
+                  key={a.eventId}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                >
+                  <span className="font-semibold text-slate-900">
+                    {BILLING_ALERT_LABELS[a.outcome] ?? a.outcome}
+                  </span>
+                  <span className="font-mono text-[11px] text-slate-600">{a.eventType}</span>
+                  <span className="font-mono text-[10px] text-slate-400">
+                    {a.processedAt.replace("T", " ").slice(0, 16)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
         {/* 6-Division Mission Control Grid (Active Expanded, DONE Collapsed) */}
         <section className="space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -376,6 +458,8 @@ export default async function StudioDashboardPage({
               const doneTickets = divTickets.filter(
                 (t) => t.status.toUpperCase() === "DONE"
               );
+              const isDivisionPaused = pausedDivisionKeys.has(div.key.toLowerCase());
+              const tierLabel = isDivisionPaused ? "PAUSED" : div.tier;
 
               return (
                 <article
@@ -393,13 +477,16 @@ export default async function StudioDashboardPage({
                         </p>
                       </div>
                       <span
+                        data-testid={`division-tier-${div.key.toLowerCase()}`}
                         className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          div.tier === "Active"
-                            ? "border border-teal-200 bg-teal-50 text-teal-800"
-                            : "border border-slate-200 bg-slate-100 text-slate-600"
+                          isDivisionPaused
+                            ? "border border-violet-300 bg-violet-50 text-violet-800"
+                            : div.tier === "Active"
+                              ? "border border-teal-200 bg-teal-50 text-teal-800"
+                              : "border border-slate-200 bg-slate-100 text-slate-600"
                         }`}
                       >
-                        {div.tier}
+                        {tierLabel}
                       </span>
                     </div>
 
@@ -432,7 +519,13 @@ export default async function StudioDashboardPage({
                               {t.title}
                             </p>
                             <div className="flex justify-end pt-0.5">
-                              <CopyPromptButton prompt={buildAgentPrompt(t)} />
+                              {isDivisionPaused || isPausedTicket(t) ? (
+                                <span className="rounded border border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-800">
+                                  PAUSED · Copy Prompt disabled
+                                </span>
+                              ) : (
+                                <CopyPromptButton prompt={buildAgentPrompt(t)} />
+                              )}
                             </div>
                           </li>
                         ))}
