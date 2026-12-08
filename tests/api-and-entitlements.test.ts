@@ -10,7 +10,7 @@ import {
 } from "@/lib/auth";
 import { checkShipmentSaveLimit } from "@/lib/entitlements";
 import { verifyPaddleWebhookSignature } from "@/lib/billing";
-import { shipmentSchema } from "@/lib/validation";
+import { loginSchema, shipmentSchema, signupSchema } from "@/lib/validation";
 import { SAMPLE_SHIPMENT } from "@/lib/sample-data";
 
 describe("Auth, DB Persistence, Entitlements & Billing Security", () => {
@@ -21,6 +21,27 @@ describe("Auth, DB Persistence, Entitlements & Billing Security", () => {
 
   afterEach(() => {
     resetDbForTests();
+  });
+
+  it("normalizes signup and login email inputs with trim() and toLowerCase()", () => {
+    const signupParsed = signupSchema.safeParse({
+      name: "Alex Founder",
+      email: "  Alex.Founder@Brand.CO  ",
+      password: "StrongPassword!2026",
+    });
+    expect(signupParsed.success).toBe(true);
+    if (signupParsed.success) {
+      expect(signupParsed.data.email).toBe("alex.founder@brand.co");
+    }
+
+    const loginParsed = loginSchema.safeParse({
+      email: "  ALEX.FOUNDER@BRAND.CO\t",
+      password: "StrongPassword!2026",
+    });
+    expect(loginParsed.success).toBe(true);
+    if (loginParsed.success) {
+      expect(loginParsed.data.email).toBe("alex.founder@brand.co");
+    }
   });
 
   it("hashes passwords with scrypt and verifies timing-safely", () => {

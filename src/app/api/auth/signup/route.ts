@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const email = parsed.data.email.toLowerCase();
+  const email = parsed.data.email.trim().toLowerCase();
   const db = getDb();
   const existing = db
     .prepare(`SELECT id FROM users WHERE email = ?`)

@@ -41,11 +41,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const email = parsed.data.email.toLowerCase();
+  const email = parsed.data.email.trim().toLowerCase();
   const db = getDb();
   const user = db
     .prepare(`SELECT * FROM users WHERE email = ?`)
-    .get(email) as DbUser | undefined;
+    .get(email) as unknown as DbUser | undefined;
 
   if (!user || !verifyPassword(parsed.data.password, user.password_hash)) {
     return NextResponse.json(
