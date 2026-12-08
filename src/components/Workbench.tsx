@@ -408,11 +408,11 @@ export function Workbench() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-5">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 space-y-5">
       {/* Top Toolbar, Currency & Full-Width PO Name */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <h1 className="text-lg font-bold tracking-tight text-slate-900">
               Landed Cost Workbench
             </h1>
@@ -431,10 +431,10 @@ export function Workbench() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             {!loadingAccount && user && savedShipments.length > 0 && (
-              <div className="flex items-center gap-1.5">
-                <FolderOpen className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <div className="flex w-full sm:w-auto items-center gap-1.5 min-w-0">
+                <FolderOpen className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
                 <label htmlFor="saved-shipment-select" className="sr-only">
                   Load saved shipment
                 </label>
@@ -451,7 +451,7 @@ export function Workbench() {
                       setBanner(null);
                     }
                   }}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800"
+                  className="min-w-0 flex-1 sm:flex-none sm:max-w-[200px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800"
                 >
                   <option value="" disabled>
                     Select saved PO...
@@ -468,7 +468,7 @@ export function Workbench() {
                     onClick={() => handleDeleteShipment(activeShipmentId)}
                     title="Delete current saved shipment"
                     aria-label="Delete current saved shipment"
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors"
+                    className="shrink-0 rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -484,7 +484,7 @@ export function Workbench() {
               aria-label="Currency"
               value={shipment.currency}
               onChange={(e) => updateField("currency", e.target.value)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
+              className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
             >
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
@@ -496,7 +496,7 @@ export function Workbench() {
             <button
               type="button"
               onClick={startNewShipment}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               New PO
@@ -505,7 +505,7 @@ export function Workbench() {
             <button
               type="button"
               onClick={loadSampleShipment}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Load Sample
@@ -515,7 +515,7 @@ export function Workbench() {
               type="button"
               onClick={handleSaveShipment}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60 transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-700 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60 transition-colors"
             >
               <Save className="h-3.5 w-3.5" aria-hidden="true" />
               {saving
@@ -589,29 +589,29 @@ export function Workbench() {
         </div>
       )}
 
-      {/* Sticky Compact KPI Summary Bar — Net Profit Prioritized First */}
-      <div className="sticky top-16 z-30 -mx-4 border-y border-slate-200/80 bg-[#FAF9F6]/95 px-4 py-2.5 backdrop-blur-md transition-shadow sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      {/* KPI Summary Bar — Scrolls naturally on mobile, sticky & compact on md+ */}
+      <div className="md:sticky md:top-16 md:z-30 md:-mx-6 md:border-y md:border-slate-200/80 md:bg-[#FAF9F6]/95 md:px-6 md:py-2.5 md:backdrop-blur-md lg:-mx-8 lg:px-8 transition-shadow">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div
-            className={`rounded-xl border px-3.5 py-2.5 shadow-xs transition-colors ${
+            className={`min-w-0 overflow-hidden rounded-xl border px-3.5 py-3 shadow-xs transition-colors ${
               result.totalProjectedNetProfit < 0
                 ? "border-red-300 bg-red-50/90"
                 : "border-emerald-200 bg-emerald-50/70"
             }`}
           >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-700">
                 Projected Net Profit
               </span>
               {result.totalProjectedNetProfit < 0 && (
-                <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-800">
+                <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-800">
                   Net Loss
                 </span>
               )}
             </div>
-            <div className="mt-1 flex items-baseline gap-2">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span
-                className={`font-mono text-xl font-bold tabular-nums ${
+                className={`font-mono text-xl sm:text-2xl font-bold tabular-nums ${
                   result.totalProjectedNetProfit >= 0
                     ? "text-emerald-700"
                     : "text-red-700"
@@ -623,7 +623,7 @@ export function Workbench() {
                 {fmtPct(result.blendedNetMarginPct)}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-600 tabular-nums truncate">
+            <div className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums break-words">
               After CAC &amp; all fees
               {scenarioActive && (
                 <span
@@ -638,14 +638,14 @@ export function Workbench() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-xs">
+            <div className="truncate text-[11px] font-medium uppercase tracking-wider text-slate-500">
               Total Landed Cost
             </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-900">
+            <div className="mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
               {fmtMoney(result.totalLandedCost, cur)}
             </div>
-            <div className="mt-0.5 text-[11px] leading-snug text-slate-600 tabular-nums">
+            <div className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums break-words">
               FOB {fmtMoney(result.totalFactoryCost, cur)} + Log{" "}
               {fmtMoney(result.totalSharedLogisticsCost, cur)} + Duty{" "}
               {fmtMoney(result.totalDutiesCost, cur)} + Shrink{" "}
@@ -653,39 +653,39 @@ export function Workbench() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs">
+          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-xs">
             <div
-              className="text-[11px] font-medium uppercase tracking-wider text-slate-500"
+              className="truncate text-[11px] font-medium uppercase tracking-wider text-slate-500"
               title="Gross margin equals (Revenue - Total Landed Cost) / Revenue. Excludes payment gateway fees, return loss, 3PL fulfillment, shipping subsidy, and CAC."
             >
               Blended Gross Margin
             </div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono text-xl font-bold tabular-nums text-slate-900">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
                 {fmtPct(result.blendedGrossMarginPct)}
               </span>
               <span className="font-mono text-xs text-slate-500 tabular-nums">
                 Rev {fmtMoney(result.totalProjectedRevenue, cur)}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-500 truncate">
+            <div className="mt-1 text-[11px] leading-snug text-slate-500 break-words">
               Excludes CAC, 3PL, shipping &amp; gateway fees
             </div>
           </div>
 
           <div
-            className={`rounded-xl border px-3.5 py-2.5 shadow-xs transition-colors ${
+            className={`min-w-0 overflow-hidden rounded-xl border px-3.5 py-3 shadow-xs transition-colors ${
               result.unprofitableSkuCount > 0
                 ? "border-red-200 bg-red-50/75"
                 : "border-emerald-200 bg-emerald-50/60"
             }`}
           >
-            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+            <div className="truncate text-[11px] font-medium uppercase tracking-wider text-slate-600">
               SKU Profitability Health
             </div>
-            <div className="mt-1 flex items-baseline gap-2">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span
-                className={`font-mono text-xl font-bold tabular-nums ${
+                className={`font-mono text-xl sm:text-2xl font-bold tabular-nums ${
                   result.unprofitableSkuCount > 0
                     ? "text-red-800"
                     : "text-emerald-800"
@@ -699,7 +699,7 @@ export function Workbench() {
                 ({result.totalUnits.toLocaleString()} units)
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-700 truncate">
+            <div className="mt-1 text-[11px] leading-snug text-slate-700 break-words">
               {result.unprofitableSkuCount > 0
                 ? "Expand flagged SKUs for Reverse Pricing"
                 : `All ${result.skus.length} SKUs clear positive net profit`}
@@ -708,31 +708,34 @@ export function Workbench() {
         </div>
       </div>
 
-      {/* Collapsible Tabbed Control Bar — Keeps SKU Table Above the Fold */}
+      {/* Collapsible Tabbed Control Bar — Horizontally scrollable tabs on mobile */}
       <section className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/70 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/70 px-3 py-2">
           <div
             role="tablist"
             aria-label="Shipment configuration tabs"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5"
           >
             {(
               [
                 {
                   id: "logistics",
-                  label: "1. Logistics & Allocation",
+                  label: "1. Logistics",
+                  desktopLabel: "1. Logistics & Allocation",
                   badge: `${fmtMoney(result.totalSharedLogisticsCost, cur)} · ${shipment.allocationMethod.toUpperCase()}`,
                   alert: false,
                 },
                 {
                   id: "channel",
-                  label: "2. Channel & Fees",
+                  label: "2. Channel",
+                  desktopLabel: "2. Channel & Fees",
                   badge: `${shipment.paymentFeePct}%+${curSym}${shipment.paymentFeeFixed.toFixed(2)} · CAC ${curSym}${shipment.blendedCac}`,
                   alert: false,
                 },
                 {
                   id: "shock",
-                  label: "3. Tariff & Freight Shock",
+                  label: "3. Tariff Shock",
+                  desktopLabel: "3. Tariff & Freight Shock",
                   badge: scenarioActive
                     ? `Active (${profitDeltaVsBaseline >= 0 ? "+" : ""}${fmtMoney(profitDeltaVsBaseline, cur)})`
                     : "Baseline",
@@ -748,7 +751,7 @@ export function Workbench() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleSelectControlTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
                     isSelected
                       ? tab.id === "shock"
                         ? "bg-amber-600 text-white shadow-xs"
@@ -759,11 +762,12 @@ export function Workbench() {
                   }`}
                 >
                   {tab.id === "shock" && (
-                    <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Sliders className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   )}
-                  <span>{tab.label}</span>
+                  <span className="sm:hidden">{tab.label}</span>
+                  <span className="hidden sm:inline">{tab.desktopLabel}</span>
                   <span
-                    className={`hidden sm:inline-flex rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                    className={`hidden md:inline-flex rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                       isSelected
                         ? "bg-white/20 text-white"
                         : tab.alert
@@ -782,9 +786,12 @@ export function Workbench() {
             type="button"
             onClick={() => setControlsExpanded((v) => !v)}
             aria-expanded={controlsExpanded}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
           >
-            <span>{controlsExpanded ? "Hide Controls" : "Edit Controls"}</span>
+            <span className="hidden sm:inline">
+              {controlsExpanded ? "Hide Controls" : "Edit Controls"}
+            </span>
+            <span className="sm:hidden">{controlsExpanded ? "Hide" : "Edit"}</span>
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${
                 controlsExpanded ? "rotate-180" : ""
