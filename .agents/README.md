@@ -41,7 +41,17 @@ TODO ──► IN PROGRESS ──► READY FOR QA ──► QA PASSED ──► 
 
 ---
 
-## 4. Standard Verification Commands
+## 4. Token Management & Graphify Rules (MANDATORY)
+
+All 4 roles MUST minimize context bloat and token usage:
+1. **Graphify-First Exploration (Team Leader & Developer):** Before opening any file in `src/`, ALWAYS inspect `graphify-out/GRAPH_REPORT.md` or run `python -m graphify query "<question>"` / `python -m graphify explain "<symbol>"` to locate exact files, dependencies, and line ranges. Never read entire files >200 lines when a targeted line range suffices.
+2. **Diff-Only Audit (QA & Source Control):** Audit strictly via `git diff`, `git status`, and verification command outputs. Do NOT re-read unchanged files.
+3. **Graph Refresh (Source Control):** After committing a completed ticket, refresh the local knowledge graph via `python -m graphify update .` (AST-only, zero LLM tokens) so the next ticket starts with an up-to-date map.
+4. **Concise Handoffs:** Keep `TASK_BOARD.md` handoff notes bulleted and **under 10 lines per role**.
+
+---
+
+## 5. Standard Verification Commands
 
 Every code change must pass all four checks before `QA PASSED`:
 
@@ -54,7 +64,7 @@ npm run build
 
 ---
 
-## 5. How to Invoke
+## 6. How to Invoke
 
 ### Mode A: Single-Chat Relay (Sequential)
 Prompt one chat sequentially, explicitly naming the role file to follow:
