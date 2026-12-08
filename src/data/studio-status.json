@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-09T00:05:34",
+  "generatedDisplay": "2026-12-09 00:05",
+  "overallHealth": "WARNING (ATTENTION NEEDED)",
+  "counts": {
+    "totalTickets": 10,
+    "boardsScanned": 5,
+    "redFlags": 0,
+    "staleTickets": 0,
+    "missingSops": 0,
+    "dirtyGitPaths": 11
+  },
+  "alerts": {
+    "redFlags": [],
+    "staleTickets": [],
+    "missingAssets": [],
+    "dirtyGitCount": 11
+  },
+  "tickets": [
+    {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-001",
+      "title": "Polish `/app` Workbench UI/UX for Above-the-Fold SKU Visibility (+ P0/P1 QA fixes & `.agents/` setup)",
+      "status": "DONE",
+      "updated": "2026-12-08",
+      "owner": "Commit 9f6ff86"
+    },
+    {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-002",
+      "title": "Fix Mobile Responsive Layout & KPI Overflow on `/app` Workbench",
+      "status": "DONE",
+      "updated": "2026-12-08",
+      "owner": "Commit d881b36"
+    },
+    {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-003",
+      "title": "SaaS Shipments Sidebar, Visual Cost/Profit Breakdown Bar & 19 Global Currencies",
+      "status": "DONE",
+      "updated": "2026-12-08",
+      "owner": "Commit b2f9513"
+    },
+    {
+      "division": "Dev",
+      "board": "TASK_BOARD.md",
+      "id": "T-004",
+      "title": "Remote Studio Monitoring (`/studio` Protected Dashboard + GitHub Actions)",
+      "status": "IN PROGRESS",
+      "updated": "\u2014",
+      "owner": "Dev"
+    },
+    {
+      "division": "Ops",
+      "board": "OPS_BOARD.md",
+      "id": "OPS-001",
+      "title": "Verify Railway auto-deploy & live mobile smoke test (`/`, `/app`, `/pricing`, `/api/health`)",
+      "status": "DONE",
+      "updated": "2026-12-09 00:00",
+      "owner": "Ops (`LIVE VERIFIED`)"
+    },
+    {
+      "division": "Marketing",
+      "board": "MARKETING_BOARD.md",
+      "id": "MKT-001",
+      "title": "Draft launch & T-001/T-002/T-003 update copy (Reddit, X, LinkedIn, Product Hunt)",
+      "status": "TODO",
+      "updated": "2026-12-08 22:34",
+      "owner": "Marketing / Ready after live URL verified"
+    },
+    {
+      "division": "Compliance",
+      "board": "COMPLIANCE_LOG.md",
+      "id": "CMP-001",
+      "title": "Paddle verification checklist \u2014 ToS, Privacy, Refund Policy, Live Domain & Support Email",
+      "status": "TODO",
+      "updated": "2026-12-08 22:34",
+      "owner": "Owner / Awaiting live domain + Paddle application"
+    },
+    {
+      "division": "Product",
+      "board": "ROADMAP.md",
+      "id": "T-003",
+      "title": "Shipments Sidebar, Visual Cost Breakdown Bar & 19 Global Currencies",
+      "status": "DONE",
+      "updated": "2026-12-08 22:21",
+      "owner": "Dev (`b2f9513`)"
+    },
+    {
+      "division": "Product",
+      "board": "ROADMAP.md",
+      "id": "T-004",
+      "title": "Bulk SKU CSV Import & Supplier Quote Paste (V1.1 Candidate)",
+      "status": "TODO",
+      "updated": "2026-12-08 22:34",
+      "owner": "Product / Pending user feedback in `FEEDBACK_LOG.md`"
+    },
+    {
+      "division": "Product",
+      "board": "ROADMAP.md",
+      "id": "T-005",
+      "title": "Multi-Currency FX Rate Conversion (Supplier Currency \u2192 Selling Currency)",
+      "status": "TODO",
+      "updated": "2026-12-08 22:34",
+      "owner": "Product / Hypothesis \u2014 validate with first 10 founders"
+    }
+  ]
+}

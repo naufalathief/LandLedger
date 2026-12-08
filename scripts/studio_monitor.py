@@ -7,6 +7,7 @@ Uses Python 3.12 standard library only (zero external dependencies).
 from __future__ import annotations
 
 import datetime as dt
+import json
 import pathlib
 import re
 import subprocess
@@ -255,6 +256,35 @@ def main() -> int:
     status_path = ROOT / "STUDIO_STATUS.md"
     status_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    # Write structured JSON snapshot for Next.js standalone `/studio` dashboard
+    json_path = ROOT / "src" / "data" / "studio-status.json"
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    status_payload = {
+        "generatedAt": now.isoformat(timespec="seconds"),
+        "generatedDisplay": now_str,
+        "overallHealth": overall_health,
+        "counts": {
+            "totalTickets": len(all_tickets),
+            "boardsScanned": len(BOARDS),
+            "redFlags": len(red_flags),
+            "staleTickets": len(stale_tickets),
+            "missingSops": len(missing_assets),
+            "dirtyGitPaths": len(dirty_files),
+        },
+        "alerts": {
+            "redFlags": red_flags,
+            "staleTickets": [
+                {**t, "ageHours": round(hrs, 1)} for t, hrs in stale_tickets
+            ],
+            "missingAssets": missing_assets,
+            "dirtyGitCount": len(dirty_files),
+        },
+        "tickets": all_tickets,
+    }
+    json_path.write_text(
+        json.dumps(status_payload, indent=2) + "\n", encoding="utf-8"
+    )
+
     # Print concise ASCII terminal report
     print("=" * 64)
     print(f"LANDEDLEDGER STUDIO MONITOR  |  {now_str}")
@@ -279,7 +309,7 @@ def main() -> int:
         for m in missing_assets:
             print(f"  ! {m}")
     print("=" * 64)
-    print(f"Updated: {status_path.name}")
+    print(f"Updated: {status_path.name} & src/data/studio-status.json")
 
     return 1 if red_flags else 0
 

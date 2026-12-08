@@ -67,4 +67,4 @@ When invoking any MCP server (**Playwright MCP**, **Context7 MCP**, etc.):
 - **Stack:** Next.js 15 (`output: "standalone"`), React 19, TypeScript (strict), Tailwind CSS v4, Zod, embedded `node:sqlite` (`/app/data/landedledger.db`), Vitest.
 - **Railway Docker Guardrails:** NEVER add `VOLUME` directives to `Dockerfile`; never `COPY` non-existent directories.
 - **Standard Dev Verification Commands:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-- **Zero-Token Health Check:** `python scripts/studio_monitor.py` (updates `STUDIO_STATUS.md`).
+- **Zero-Token Health Check:** ALWAYS run `python scripts/studio_monitor.py` before committing any board update so `STUDIO_STATUS.md` and `src/data/studio-status.json` (used by `/studio`) stay synced.

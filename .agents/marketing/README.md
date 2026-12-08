@@ -13,4 +13,5 @@
 ## Strict Guardrails
 - **FORBIDDEN** from reading or editing `src/` or `tests/`. Read `CHANGELOG.md`, `MARKETING_BOARD.md`, and `/marketing/` assets only.
 - **Honest Claims Only:** Never invent user counts, testimonials, revenue numbers, or unverified metrics.
+- **Monitor Sync:** Always run `python scripts/studio_monitor.py` before committing updates to `MARKETING_BOARD.md`.
 - Follow `.agents/README.md` (concise <10-line handoffs, Fail-Loud Max 2 Retries).

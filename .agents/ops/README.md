@@ -12,4 +12,5 @@
 ## Strict Guardrails
 - **NEVER** edit application source code in `src/`, `tests/`, or `Dockerfile`. If a production bug is discovered, log a concise `TODO` ticket in `TASK_BOARD.md` for `dev`.
 - **NEVER** expose `.env`, API keys, or SQLite `.db` contents to Playwright MCP or any external tool.
+- **Monitor Sync:** Always run `python scripts/studio_monitor.py` before committing updates to `OPS_BOARD.md` so `STUDIO_STATUS.md` and `src/data/studio-status.json` stay current.
 - Follow the **Fail-Loud Max 2 Retries** rule in `.agents/README.md`.

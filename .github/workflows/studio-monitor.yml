@@ -1,0 +1,22 @@
+name: Studio Health Monitor
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  studio-health-check:
+    name: Run Zero-Token Studio Monitor
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run studio_monitor.py
+        run: python scripts/studio_monitor.py
