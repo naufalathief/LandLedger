@@ -10,9 +10,9 @@
 - **Suggested Duration:** 30–35 seconds (9:16 vertical for Reels/TikTok/Shorts or 16:9 for X/LinkedIn).
 - **Opening Hook (0–3s):** *"If your factory charges $11.80 and you sell for $44, you'd think you're making bank—until you see this."*
 - **Visual Direction:**
-  - `0–5s`: Screen recording of LandedLedger's sample 3-SKU shipment showing `$11.80` Factory Cost and `$44.00` Retail Price.
-  - `5–18s`: Click **By Weight (kg)** allocation → zoom into the expandable Cost Waterfall: `+$6.90 freight`, `+$2.12 duty`, `+$1.90 brokerage/shrinkage` → True Landed Cost jumps to `$22.72` (`1.93x FOB`). Stack Shopify Payments `2.9% + $0.30`, 3PL, returns, and `$14` CAC → Net Profit flips red (`-$1.90/unit`).
-  - `18–27s`: Click **Reverse Pricing Solver**, type `25%` target net margin → click **Apply Price** → SKU turns green immediately.
+  - `0–5s`: Screen recording of LandedLedger's sample 3-SKU shipment showing `$11.80` Factory Cost, `$44.00` Retail Price, and the sticky KPI strip.
+  - `5–18s`: Click **By Weight (kg)** allocation → pan across the interactive **Visual Cost/Profit Breakdown Bar** and expand the reconciled Cost Waterfall (`FOB + Logistics + Duty + Shrinkage`): `+$6.90 freight`, `+$2.12 duty`, `+$1.90 brokerage/shrinkage` → True Landed Cost jumps to `$22.72` (`1.93x FOB`). Stack Shopify Payments `2.9% + $0.30`, 3PL, returns, and `$14` CAC → Net Profit flips red (`-$1.90/unit`).
+  - `18–27s`: Click **Reverse Pricing Solver**, type `25%` target net margin → click **Apply Price** → SKU and Visual Breakdown Bar turn green immediately.
   - `27–35s`: End card showing `LandedLedger — Flat $0 Free / $19 Pro. Zero order-volume fees.`
 - **Core Message:** Know your true landed cost and net profit per SKU before wiring the supplier deposit.
 - **CTA:** *"Test your own PO free—no signup wall—at LandedLedger."*
@@ -25,11 +25,11 @@
 - **Suggested Duration:** 25–30 seconds.
 - **Opening Hook (0–3s):** *"Can your Shopify margins survive a 25% tariff hike—or will your bestseller start losing money?"*
 - **Visual Direction:**
-  - `0–5s`: Tight screen capture of LandedLedger's KPI strip showing all 3 SKUs green (`All Profitable`).
-  - `5–15s`: Click the **`+25% Tariff`** shock button (and slide Freight Multiplier to `1.4x`). Watch the top KPI strip instantly show exact profit delta (`-$X,XXX vs baseline`) and highlight the affected SKU row in crimson (`At Risk`).
+  - `0–5s`: Tight screen capture of LandedLedger's sticky KPI strip showing all 3 SKUs green (`All Profitable`).
+  - `5–15s`: Open the **PO Comparison Sidebar**, click **Duplicate PO** to keep the baseline intact, then hit **`+25% Tariff`** (and slide Freight Multiplier to `1.4x`). Watch the top KPI strip and **Visual Cost/Profit Breakdown Bar** update instantly (`-$X,XXX vs baseline`) and highlight the affected SKU row in crimson (`At Risk`).
   - `15–23s`: Open the Reverse Pricing Solver on the at-risk SKU to see the exact retail price adjustment required to protect margin.
   - `23–30s`: End card: *"Stop guessing in broken spreadsheets. Stress-test your next shipment in 60 seconds."*
-- **Core Message:** Model tariff and freight shocks before committing working capital to inventory.
+- **Core Message:** Model tariff and freight shocks side-by-side before committing working capital to inventory.
 - **CTA:** *"Run a free tariff stress test in LandedLedger today."*
 
 ---
@@ -40,8 +40,23 @@
 - **Suggested Duration:** 25–30 seconds.
 - **Opening Hook (0–3s):** *"Why are you paying $99 a month for a Shopify profit app that still makes you calculate landed cost in Excel?"*
 - **Visual Direction:**
-  - `0–8s`: Quick split-screen contrast: messy spreadsheet with `#REF!` errors vs. LandedLedger's clean Maritime Ledger table.
-  - `8–18s`: Toggle between **Weight (kg)**, **Volume (CBM)**, and **Customs Value** allocation in 1 click, then click **Shopify Cost CSV** to download a clean `Cost per item` CSV file.
-  - `18–26s`: Show Pricing card: **$0 Free Starter** · **$19/mo Pro Flat** (unlimited shipments, unlimited SKUs, zero order-volume surcharges).
+  - `0–8s`: Quick split-screen contrast: messy spreadsheet with `#REF!` errors vs. LandedLedger's clean 3-tab workbench on desktop and mobile.
+  - `8–18s`: Toggle between **Weight (kg)**, **Volume (CBM)**, and **Customs Value** allocation in 1 click, check the **Visual Cost/Profit Breakdown Bar**, then click **Shopify Cost CSV** to download a clean `Cost per item` CSV file.
+  - `18–26s`: Show Pricing card: **$0 Free Starter** · **$19/mo Pro Flat** (unlimited shipments, unlimited SKUs, 19 global currencies, zero order-volume surcharges).
 - **Core Message:** Clean, auditable multi-SKU landed cost allocation and Shopify CSV export at one flat rate.
 - **CTA:** *"Try the interactive workbench free—no credit card required."*
+
+---
+
+## Concept 4: "One Workbench, 19 Currencies & Side-by-Side POs"
+- **Target Audience:** International, APAC, and EU e-commerce founders (`IDR`, `SGD`, `MYR`, `JPY`, `EUR`, `GBP`, `USD`) managing multi-shipment imports.
+- **Pain Point:** Maintaining separate spreadsheet copies for every purchase order and fighting currency/decimal formatting across international markets.
+- **Suggested Duration:** 25–30 seconds (9:16 vertical for Reels/TikTok/Shorts or 16:9 for LinkedIn/X).
+- **Opening Hook (0–3s):** *"Still duplicating `PO_final_v4_REAL.xlsx` every time your supplier sends a new quote?"*
+- **Visual Direction:**
+  - `0–7s`: Open the collapsible **PO Comparison Sidebar** on desktop (then cut briefly to the mobile slide-over drawer) to switch between shipments and click **Duplicate PO** in one tap.
+  - `7–17s`: Open the currency selector and cycle through **19 global currencies**—highlighting `IDR`, `SGD`, `MYR`, `JPY`, `EUR`, and `GBP` (with clean 0-decimal display for `IDR` and `JPY`).
+  - `17–24s`: Hover over the stacked **Visual Cost/Profit Breakdown Bar** showing exact unit economics (`FOB + Logistics + Duty + Shrinkage` vs. net profit).
+  - `24–30s`: End card: *"Built for global importers. 19 currencies, instant PO comparisons, mobile-ready."*
+- **Core Message:** Compare purchase orders cleanly in your local currency without brittle spreadsheet tabs.
+- **CTA:** *"Test your next shipment free in LandedLedger—no signup required."*

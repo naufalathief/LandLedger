@@ -18,23 +18,39 @@ I built **LandedLedger** so you see true per-SKU net profit *before* wiring the 
 Google Sheets works fine for 1 SKU.
 It breaks the moment you import a mixed shipment (heavy bottles + light accessories) and need to allocate shared freight and customs brokerage fairly by **Weight (kg)**, **Volume (CBM)**, or **Customs Value**—without breaking formulas every PO.
 
-**Tweet 3 (Tariff Shock & Reverse Pricing):**
-Two things I built directly into the workbench:
-1. **Tariff & Freight Shock Sliders:** Slide +15% or +25% duty and immediately see which SKUs flip into negative net margin.
-2. **Reverse Pricing Solver:** Type "I need 28% net margin" and get the exact retail price required after percentage gateway fees and returns.
+**Tweet 3 (Visual Breakdown, Tariff Shock & Reverse Pricing):**
+What's built directly into the workbench:
+1. **Visual Cost/Profit Breakdown Bar:** See every dollar of retail price split across FOB, logistics, duty, shrinkage, fees, 3PL, returns, CAC, and net profit—backed by a sticky KPI strip.
+2. **Tariff & Freight Shock Sliders:** Slide +15% or +25% duty and immediately see which SKUs flip negative.
+3. **Reverse Pricing Solver:** Type "I need 28% net margin" and get the exact retail price required after percentage gateway fees and returns.
 
-**Tweet 4 (Flat Pricing vs. Order-Volume Tax):**
+**Tweet 4 (PO Comparison Sidebar & 19 Global Currencies):**
+Shipments don't happen in isolation—and e-commerce isn't USD-only:
+• **PO Comparison Sidebar:** Switch between shipments, duplicate a PO in one click to test alternative supplier quotes or freight modes, and work cleanly on desktop or mobile.
+• **19 Global Currencies:** Native formatting across `USD`, `EUR`, `GBP`, `IDR`, `SGD`, `MYR`, `JPY`, `KRW`, `VND`, and more (with proper 0-decimal display for `IDR`/`JPY`/`KRW`/`VND`).
+
+**Tweet 5 (Flat Pricing vs. Order-Volume Tax):**
 Most Shopify profit apps charge $35–$249/mo based on your monthly order volume—and still ask you to paste your Cost per Item manually.
 
 LandedLedger is flat-rate:
 • Free Starter ($0) — try it on 1 PO right now, no signup wall
 • Pro ($19/mo) — unlimited POs, unlimited SKUs, 1-click Shopify `Cost per item` CSV export
 
-**Tweet 5 (CTA):**
+**Tweet 6 (CTA):**
 You can test it in 60 seconds with pre-loaded sample data (or your own PO) right here:
-[INSERT_LIVE_URL]/app
+https://landledger-production-b5fab0f0.up.railway.app/app
 
 If you import physical products and want me to audit your last freight invoice with you, reply or DM—happy to run it live.
+
+### X Product Update Post (T-001 / T-002 / T-003 Shipped)
+Just shipped a major workbench upgrade to **LandedLedger** for physical-product importers:
+
+• **PO Comparison Sidebar:** Collapsible desktop sidebar + mobile drawer to switch shipments and Duplicate POs for fast scenario checks
+• **Visual Cost/Profit Breakdown Bar:** Interactive stacked bar + reconciled `FOB + Logistics + Duty + Shrinkage` waterfall with a sticky desktop KPI strip
+• **19 Global Currencies:** Added grouped global/e-commerce currencies including `IDR`, `SGD`, `MYR`, `JPY`, `EUR`, `GBP` (0-decimal formatting for `IDR`/`JPY`/`KRW`/`VND`)
+• **Mobile-Responsive Workbench:** Clean 3-tab controls and overflow-free KPI cards on phones (375px+)
+
+Try it with pre-loaded sample data—no signup wall: https://landledger-production-b5fab0f0.up.railway.app/app
 
 ---
 
@@ -58,7 +74,7 @@ When you allocate by **Weight (kg)** instead:
 - Its true landed cost jumps from **$11.80 FOB to $22.72/unit** (nearly 2x factory cost).
 - Once you stack Shopify Payments (2.9% + $0.30), $3.75 3PL pick-and-pack, $2.50 shipping subsidy, 6% return rate, and $14 CAC, a $44 retail price actually **loses money on every sale**.
 
-I got tired of fixing broken Excel tabs for this, so I built a free browser workbench (**LandedLedger**) that lets you toggle Weight / CBM / Customs Value allocation, simulate +15–25% tariff shocks, and reverse-calculate the retail price needed to hit a target net margin.
+I got tired of fixing broken Excel tabs for this, so I built a free browser workbench (**LandedLedger**) that lets you toggle Weight / CBM / Customs Value allocation, inspect an interactive **Visual Cost/Profit Breakdown Bar**, duplicate and compare shipments in a **PO Comparison Sidebar**, simulate +15–25% tariff shocks, and reverse-calculate the retail price needed to hit a target net margin—across **19 global currencies** (including `USD`, `EUR`, `GBP`, `IDR`, `SGD`, `MYR`, `JPY`, and more) on desktop or mobile.
 
 Happy to share the link in the comments if anyone wants to test their own PO numbers (no signup needed to run calculations), or feel free to drop your shipment structure here and I'll walk through the allocation math.
 
@@ -79,11 +95,13 @@ Most teams fall into one of two traps:
 
 Today I'm launching **LandedLedger**—a deterministic multi-SKU landed cost and unit-economics workbench built for independent Shopify, DTC, and Amazon brands:
 → Allocate shared logistics invoices across SKUs by Weight (kg), Volume (CBM), Customs Value, or Units
-→ Stress-test +15% / +25% tariff hikes and freight spikes in real time
-→ Reverse-calculate the exact retail price required to clear your target net profit or margin
+→ Inspect every dollar of retail price with an interactive **Visual Cost/Profit Breakdown Bar**, reconciled `FOB + Logistics + Duty + Shrinkage` waterfall, and sticky KPI strip (desktop + mobile responsive)
+→ Switch and duplicate shipments in the **PO Comparison Sidebar** to compare supplier quotes or freight modes without juggling spreadsheet tabs
+→ Work in **19 global currencies** (`USD`, `EUR`, `GBP`, `IDR`, `SGD`, `MYR`, `JPY`, `KRW`, `VND`, and more—with clean zero-decimal formatting for `IDR`/`JPY`/`KRW`/`VND`)
+→ Stress-test +15% / +25% tariff hikes and reverse-calculate the exact retail price required to clear your target net margin
 → Export clean Shopify `Cost per item` CSVs for one flat price ($0 Free / $19/mo Pro — zero order-volume surcharges)
 
-Try the live interactive workbench with sample data (no signup wall): [INSERT_LIVE_URL]/app
+Try the live interactive workbench with sample data (no signup wall): https://landledger-production-b5fab0f0.up.railway.app/app
 
 I'm looking for 10 e-commerce founders or ops leads to test it on their next PO and give candid feedback. Comment or DM if you'd like a 10-minute walkthrough.
 
@@ -91,18 +109,20 @@ I'm looking for 10 e-commerce founders or ops leads to test it on their next PO 
 
 ## 4. Product Hunt Launch Copy
 
-- **Tagline (≤60 chars):** Multi-SKU landed cost, tariff shock & reverse-pricing workbench
-- **Short Description:** Allocate shared freight, brokerage, and import duties across multi-SKU shipments by weight, CBM, or value. Stress-test tariff hikes, reverse-calculate profitable retail prices, and export Shopify Cost-per-Item CSVs for one flat monthly price.
+- **Tagline (≤60 chars):** Multi-SKU landed cost, tariff shock & margin workbench
+- **Short Description:** Allocate shared freight, brokerage, and import duties across multi-SKU shipments by weight, CBM, or value across 19 global currencies. Compare POs in a dedicated sidebar, inspect a live Visual Cost/Profit Breakdown Bar, stress-test tariff hikes, reverse-calculate profitable retail prices, and export Shopify Cost-per-Item CSVs for one flat monthly price.
 - **Topics:** E-Commerce, Shopify, SaaS, Finance, Productivity
 - **Maker Comment:**
   > Hey Product Hunt! I built **LandedLedger** after seeing how often independent e-commerce founders misprice physical products because their spreadsheets only track factory FOB cost—or split container freight evenly across heavy and light SKUs.
   >
   > Existing profit-tracking apps scale pricing aggressively by monthly order volume ($35–$249+/mo) and focus on post-hoc ad dashboards while still asking you to manually compute `Cost per item`.
   >
-  > LandedLedger focuses on the pre-shipment & freight-invoice workflow:
+  > LandedLedger focuses on the pre-shipment & freight-invoice workflow (on both desktop and mobile):
   > 1. **1-click Freight Allocation** by Weight (kg), Volume (CBM), Customs Value ($), or Equal Units.
-  > 2. **Live Tariff & Freight Shock Sliders** to see which SKUs flip negative before you wire a supplier deposit.
-  > 3. **Reverse Pricing Solver** to compute the exact retail price needed for a target net margin after gateway fees, 3PL, returns, and CAC.
-  > 4. **Shopify `Cost per item` CSV Export** on a flat $19/mo Pro plan.
+  > 2. **Visual Cost/Profit Breakdown Bar & Sticky KPI Strip** with a reconciled `FOB + Logistics + Duty + Shrinkage` landed cost and SKU net profit waterfall.
+  > 3. **PO Comparison Sidebar** (collapsible desktop sidebar + mobile drawer) to switch shipments and Duplicate POs for fast side-by-side scenario modeling.
+  > 4. **19 Global Currencies** including `USD`, `EUR`, `GBP`, `IDR`, `SGD`, `MYR`, `JPY`, `KRW`, and `VND` (with native 0-decimal formatting for `IDR`/`JPY`/`KRW`/`VND`).
+  > 5. **Live Tariff & Freight Shock Sliders + Reverse Pricing Solver** to see which SKUs flip negative and compute the exact retail price needed for a target net margin after gateway fees, 3PL, returns, and CAC.
+  > 6. **Shopify `Cost per item` CSV Export** on a flat $19/mo Pro plan.
   >
   > You can test the full workbench right now with no signup wall using pre-loaded sample data. I'd love honest feedback from anyone importing physical products—especially what edge cases you hit on your freight invoices!

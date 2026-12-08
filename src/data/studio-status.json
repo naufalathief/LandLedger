@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T00:53:16",
-  "generatedDisplay": "2026-12-09 00:53",
+  "generatedAt": "2026-12-09T01:06:20",
+  "generatedDisplay": "2026-12-09 01:06",
   "overallHealth": "WARNING (ATTENTION NEEDED)",
   "counts": {
     "totalTickets": 13,
@@ -8,13 +8,13 @@
     "redFlags": 0,
     "staleTickets": 0,
     "missingSops": 0,
-    "dirtyGitPaths": 1
+    "dirtyGitPaths": 5
   },
   "alerts": {
     "redFlags": [],
     "staleTickets": [],
     "missingAssets": [],
-    "dirtyGitCount": 1
+    "dirtyGitCount": 5
   },
   "tickets": [
     {
@@ -94,9 +94,9 @@
       "board": "MARKETING_BOARD.md",
       "id": "MKT-001",
       "title": "Draft launch & T-001/T-002/T-003 update copy (Reddit, X, LinkedIn, Product Hunt)",
-      "status": "TODO",
-      "updated": "2026-12-08 22:34",
-      "owner": "Marketing / Ready after live URL verified"
+      "status": "DONE",
+      "updated": "2026-12-09 01:06",
+      "owner": "Marketing / Ready to publish"
     },
     {
       "division": "Compliance",
