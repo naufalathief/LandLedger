@@ -7,6 +7,14 @@ import {
   sanitizeCsvCell,
   solveReversePrice,
 } from "@/lib/calculations";
+import {
+  CURRENCIES,
+  formatMoney,
+  getCurrencyDecimals,
+  getCurrencySymbol,
+  SUPPORTED_CURRENCY_CODES,
+} from "@/lib/currencies";
+import { shipmentSchema } from "@/lib/validation";
 import { SAMPLE_SHIPMENT } from "@/lib/sample-data";
 
 describe("LandedLedger Calculation Engine", () => {
@@ -189,5 +197,50 @@ describe("LandedLedger Calculation Engine", () => {
     expect(shopifyCsv).toContain("'=SKU");
     expect(shopifyCsv).toContain("\"=MALICIOUS_PO\"".replace("\"", "'") ? "'=MALICIOUS_PO" : "");
     expect(ledgerCsv).toContain("'=SKU");
+  });
+
+  it("reconciles stacked revenue breakdown (FOB + Logistics/Duty/Shrinkage + Channel/3PL + CAC + NetProfit === ProjectedRevenue)", () => {
+    const result = calculateShipment(SAMPLE_SHIPMENT, DEFAULT_SCENARIO);
+    const logisticsDutyShrink =
+      result.totalSharedLogisticsCost +
+      result.totalDutiesCost +
+      result.totalShrinkageCost;
+    const sum =
+      result.totalFactoryCost +
+      logisticsDutyShrink +
+      result.totalChannelAnd3plCost +
+      result.totalBlendedCacCost +
+      result.totalProjectedNetProfit;
+
+    expect(Math.abs(sum - result.totalProjectedRevenue)).toBeLessThan(0.001);
+  });
+
+  it("supports all 19 global currencies with 0 decimals for IDR/JPY/KRW/VND and 2 decimals for standard currencies", () => {
+    expect(SUPPORTED_CURRENCY_CODES).toHaveLength(19);
+    expect(CURRENCIES).toHaveLength(19);
+
+    // Zero-decimal currencies
+    for (const code of ["IDR", "JPY", "KRW", "VND"] as const) {
+      expect(getCurrencyDecimals(code)).toBe(0);
+    }
+    expect(formatMoney(150000, "IDR")).toBe("Rp150,000");
+    expect(formatMoney(-4250, "JPY")).toBe("-¥4,250");
+    expect(formatMoney(89000, "KRW")).toBe("₩89,000");
+    expect(formatMoney(1250000, "VND")).toBe("₫1,250,000");
+
+    // Standard 2-decimal currencies
+    expect(formatMoney(1234.5, "USD")).toBe("$1,234.50");
+    expect(formatMoney(99.9, "SGD")).toBe("S$99.90");
+    expect(formatMoney(250, "CHF")).toBe("CHF 250.00");
+    expect(getCurrencySymbol("AED")).toBe("د.إ");
+
+    // Zod validation accepts newly added currencies including high-denomination IDR amounts
+    const idrShipment = shipmentSchema.safeParse({
+      ...SAMPLE_SHIPMENT,
+      currency: "IDR",
+      freightCost: 45_000_000,
+      blendedCac: 150_000,
+    });
+    expect(idrShipment.success).toBe(true);
   });
 });

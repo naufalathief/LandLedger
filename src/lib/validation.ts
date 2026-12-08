@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SUPPORTED_CURRENCY_CODES } from "./currencies";
 
 export const signupSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address.").max(200),
@@ -19,12 +20,12 @@ export const skuItemSchema = z.object({
   sku: z.string().trim().min(1, "SKU code is required.").max(64),
   name: z.string().trim().min(1, "Product name is required.").max(140),
   quantity: z.number().int().min(1, "Quantity must be at least 1.").max(10_000_000),
-  factoryUnitCost: z.number().min(0).max(1_000_000),
+  factoryUnitCost: z.number().min(0).max(1_000_000_000),
   unitWeightKg: z.number().min(0).max(100_000),
   unitVolumeCbm: z.number().min(0).max(10_000),
   dutyRatePct: z.number().min(0).max(500),
   shrinkagePct: z.number().min(0).max(50),
-  retailPrice: z.number().min(0).max(1_000_000),
+  retailPrice: z.number().min(0).max(1_000_000_000),
 });
 
 export const shipmentSchema = z.object({
@@ -32,20 +33,20 @@ export const shipmentSchema = z.object({
   supplierName: z.string().trim().max(120).default(""),
   originCountry: z.string().trim().max(80).default("China"),
   destinationCountry: z.string().trim().max(80).default("United States"),
-  currency: z.enum(["USD", "EUR", "GBP", "CAD", "AUD"]).default("USD"),
+  currency: z.enum(SUPPORTED_CURRENCY_CODES).default("USD"),
   allocationMethod: z.enum(["weight", "cbm", "value", "units"]).default("weight"),
-  freightCost: z.number().min(0).max(10_000_000),
-  insuranceCost: z.number().min(0).max(10_000_000),
-  brokerageCost: z.number().min(0).max(10_000_000),
-  portDrayageCost: z.number().min(0).max(10_000_000),
-  otherSharedCost: z.number().min(0).max(10_000_000),
+  freightCost: z.number().min(0).max(100_000_000_000),
+  insuranceCost: z.number().min(0).max(100_000_000_000),
+  brokerageCost: z.number().min(0).max(100_000_000_000),
+  portDrayageCost: z.number().min(0).max(100_000_000_000),
+  otherSharedCost: z.number().min(0).max(100_000_000_000),
   channelPreset: z.string().trim().max(60).default("shopify_payments"),
   paymentFeePct: z.number().min(0).max(50),
-  paymentFeeFixed: z.number().min(0).max(100),
-  fulfillmentFee: z.number().min(0).max(1000),
-  shippingSubsidy: z.number().min(0).max(1000),
+  paymentFeeFixed: z.number().min(0).max(100_000_000),
+  fulfillmentFee: z.number().min(0).max(100_000_000),
+  shippingSubsidy: z.number().min(0).max(100_000_000),
   returnRatePct: z.number().min(0).max(95),
-  blendedCac: z.number().min(0).max(10_000),
+  blendedCac: z.number().min(0).max(100_000_000),
   items: z
     .array(skuItemSchema)
     .min(1, "Add at least one SKU to the shipment.")

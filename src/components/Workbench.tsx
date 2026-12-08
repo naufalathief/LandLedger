@@ -11,6 +11,7 @@ import {
   Download,
   FolderOpen,
   Lock,
+  PanelLeft,
   Plus,
   RotateCcw,
   Save,
@@ -26,8 +27,19 @@ import {
   type ShipmentInput,
   type SkuItemInput,
 } from "@/lib/calculations";
+import {
+  CURRENCIES,
+  CURRENCY_GROUPS,
+  formatMoney,
+  getCurrencySymbol,
+} from "@/lib/currencies";
 import { CHANNEL_PRESETS, SAMPLE_SHIPMENT } from "@/lib/sample-data";
 import type { PlanEntitlements } from "@/lib/entitlements";
+import { CostBreakdownBar } from "@/components/CostBreakdownBar";
+import {
+  ShipmentsSidebar,
+  type SavedShipmentItem,
+} from "@/components/ShipmentsSidebar";
 
 interface AuthUser {
   id: string;
@@ -37,27 +49,10 @@ interface AuthUser {
   subscriptionStatus: string;
 }
 
-type SavedShipment = ShipmentInput & {
-  id: string;
-  createdAt?: string;
-  updatedAt?: string;
-};
-
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  CAD: "C$",
-  AUD: "A$",
-};
+type SavedShipment = SavedShipmentItem;
 
 function fmtMoney(amount: number, currency: string): string {
-  const sym = CURRENCY_SYMBOLS[currency] ?? "$";
-  const sign = amount < 0 ? "-" : "";
-  return `${sign}${sym}${Math.abs(amount).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return formatMoney(amount, currency);
 }
 
 function fmtPct(value: number): string {
@@ -93,6 +88,8 @@ export function Workbench() {
     "logistics" | "channel" | "shock"
   >("logistics");
   const [controlsExpanded, setControlsExpanded] = useState<boolean>(false);
+  const [sidebarDesktopOpen, setSidebarDesktopOpen] = useState<boolean>(true);
+  const [sidebarMobileOpen, setSidebarMobileOpen] = useState<boolean>(false);
   const [reverseTargetMode, setReverseTargetMode] = useState<
     "margin_pct" | "profit_dollars"
   >("margin_pct");
@@ -246,6 +243,23 @@ export function Workbench() {
     });
   }
 
+  function duplicateCurrentShipment() {
+    const cloned = structuredClone(shipment);
+    const baseName = cloned.name.replace(/^Copy of\s+/i, "");
+    cloned.name = `Copy of ${baseName}`;
+    cloned.items = cloned.items.map((item, idx) => ({
+      ...item,
+      id: `sku-dup-${Date.now()}-${idx}`,
+    }));
+    setActiveShipmentId(null);
+    setIsSampleMode(false);
+    setShipment(cloned);
+    setBanner({
+      type: "info",
+      text: `Duplicated into unsaved draft "${cloned.name}". Edit values and click Save Shipment to persist.`,
+    });
+  }
+
   function loadSampleShipment() {
     setActiveShipmentId(null);
     setIsSampleMode(true);
@@ -396,7 +410,7 @@ export function Workbench() {
   }
 
   const cur = shipment.currency;
-  const curSym = CURRENCY_SYMBOLS[cur] ?? "$";
+  const curSym = getCurrencySymbol(cur);
 
   function handleSelectControlTab(tab: "logistics" | "channel" | "shock") {
     if (controlsExpanded && activeControlTab === tab) {
@@ -408,14 +422,56 @@ export function Workbench() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 space-y-5">
-      {/* Top Toolbar, Currency & Full-Width PO Name */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <h1 className="text-lg font-bold tracking-tight text-slate-900">
-              Landed Cost Workbench
-            </h1>
+    <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+      <div className="flex items-start gap-5">
+        <ShipmentsSidebar
+          userLoggedIn={Boolean(user)}
+          loading={loadingAccount}
+          savedShipments={savedShipments}
+          activeShipmentId={activeShipmentId}
+          desktopOpen={sidebarDesktopOpen}
+          mobileOpen={sidebarMobileOpen}
+          onToggleDesktop={() => setSidebarDesktopOpen((v) => !v)}
+          onCloseMobile={() => setSidebarMobileOpen(false)}
+          onSelectShipment={(found) => {
+            setShipment(found);
+            setActiveShipmentId(found.id);
+            setIsSampleMode(false);
+            setScenario({ ...DEFAULT_SCENARIO });
+            setBanner(null);
+          }}
+          onNewShipment={startNewShipment}
+          onLoadSample={loadSampleShipment}
+          onDuplicateCurrent={duplicateCurrentShipment}
+          onDeleteShipment={handleDeleteShipment}
+        />
+
+        <div className="min-w-0 flex-1 space-y-5">
+          {/* Top Toolbar, Currency & Full-Width PO Name */}
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setSidebarDesktopOpen((v) => !v)}
+                  aria-label="Toggle shipments sidebar"
+                  title={sidebarDesktopOpen ? "Collapse PO sidebar" : "Expand PO sidebar"}
+                  className="hidden lg:inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                >
+                  <PanelLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSidebarMobileOpen(true)}
+                  aria-label="Open shipments drawer"
+                  className="inline-flex lg:hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                  <PanelLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  POs
+                </button>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900">
+                  Landed Cost Workbench
+                </h1>
             {isSampleMode && (
               <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                 Sample Data (Demo)
@@ -484,13 +540,17 @@ export function Workbench() {
               aria-label="Currency"
               value={shipment.currency}
               onChange={(e) => updateField("currency", e.target.value)}
-              className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
+              className="shrink-0 max-w-[165px] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
             >
-              <option value="USD">USD ($)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
-              <option value="CAD">CAD (C$)</option>
-              <option value="AUD">AUD (A$)</option>
+              {CURRENCY_GROUPS.map((group) => (
+                <optgroup key={group} label={group}>
+                  {CURRENCIES.filter((c) => c.group === group).map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} ({c.symbol})
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
 
             <button
@@ -707,6 +767,9 @@ export function Workbench() {
           </div>
         </div>
       </div>
+
+      {/* Visual Cost & Profit Breakdown Bar */}
+      <CostBreakdownBar result={result} currency={cur} />
 
       {/* Collapsible Tabbed Control Bar — Horizontally scrollable tabs on mobile */}
       <section className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
@@ -1165,14 +1228,14 @@ export function Workbench() {
               <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 <th className="px-4 py-3">SKU &amp; Product</th>
                 <th className="px-2 py-3 text-right">Qty</th>
-                <th className="px-2 py-3 text-right">Factory ({CURRENCY_SYMBOLS[cur] ?? "$"})</th>
+                <th className="px-2 py-3 text-right">Factory ({curSym})</th>
                 <th className="px-2 py-3 text-right">Wt (kg)</th>
                 <th className="px-2 py-3 text-right">CBM</th>
                 <th className="px-2 py-3 text-right">Duty %</th>
                 <th className="px-3 py-3 text-right bg-teal-50/50 text-teal-900">
                   True Landed
                 </th>
-                <th className="px-2 py-3 text-right">Retail ({CURRENCY_SYMBOLS[cur] ?? "$"})</th>
+                <th className="px-2 py-3 text-right">Retail ({curSym})</th>
                 <th className="px-3 py-3 text-right">Net Profit / Unit</th>
                 <th className="px-3 py-3 text-right">BE ROAS</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -1223,6 +1286,8 @@ export function Workbench() {
           </table>
         </div>
       </section>
+        </div>
+      </div>
     </div>
   );
 }
@@ -1292,7 +1357,7 @@ function FragmentRow({
         <td className="px-2 py-3 text-right">
           <div className="relative inline-flex items-center">
             <span className="pointer-events-none absolute left-2 select-none font-mono text-[11px] text-slate-400">
-              {CURRENCY_SYMBOLS[currency] ?? "$"}
+              {getCurrencySymbol(currency)}
             </span>
             <input
               aria-label={`Factory unit cost for ${item.sku}`}
@@ -1362,7 +1427,7 @@ function FragmentRow({
         <td className="px-2 py-3 text-right">
           <div className="relative inline-flex items-center">
             <span className="pointer-events-none absolute left-2 select-none font-mono text-[11px] text-slate-400">
-              {CURRENCY_SYMBOLS[currency] ?? "$"}
+              {getCurrencySymbol(currency)}
             </span>
             <input
               aria-label={`Retail price for ${item.sku}`}
@@ -1562,7 +1627,7 @@ function FragmentRow({
                             : "text-slate-600"
                         }`}
                       >
-                        Target Profit ({CURRENCY_SYMBOLS[currency] ?? "$"})
+                        Target Profit ({getCurrencySymbol(currency)})
                       </button>
                     </div>
 

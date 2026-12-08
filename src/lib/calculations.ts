@@ -96,6 +96,8 @@ export interface ShipmentCalculationResult {
   totalDutiesCost: number;
   totalShrinkageCost: number;
   totalLandedCost: number;
+  totalChannelAnd3plCost: number;
+  totalBlendedCacCost: number;
   totalProjectedRevenue: number;
   totalProjectedNetProfit: number;
   blendedGrossMarginPct: number;
@@ -188,6 +190,8 @@ export function calculateShipment(
   let totalDutiesCost = 0;
   let totalShrinkageCost = 0;
   let totalLandedCost = 0;
+  let totalChannelAnd3plCost = 0;
+  let totalBlendedCacCost = 0;
   let totalProjectedRevenue = 0;
   let totalProjectedNetProfit = 0;
   let unprofitableSkuCount = 0;
@@ -269,6 +273,9 @@ export function calculateShipment(
 
     totalProjectedRevenue += totalSkuRevenue;
     totalProjectedNetProfit += totalSkuNetProfit;
+    totalChannelAnd3plCost +=
+      (paymentFeePerUnit + returnLossPerUnit + fulfillmentAndShippingPerUnit) * qty;
+    totalBlendedCacCost += blendedCac * qty;
 
     const isUnprofitable = netProfitPerUnit < 0;
     if (isUnprofitable) {
@@ -334,6 +341,8 @@ export function calculateShipment(
     totalDutiesCost,
     totalShrinkageCost,
     totalLandedCost,
+    totalChannelAnd3plCost,
+    totalBlendedCacCost,
     totalProjectedRevenue,
     totalProjectedNetProfit,
     blendedGrossMarginPct,
