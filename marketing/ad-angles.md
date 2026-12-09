@@ -11,8 +11,8 @@
 - **Opening Hook (0–3s):** *"If your factory charges $11.80 and you sell for $44, you'd think you're making bank—until you see this."*
 - **Visual Direction:**
   - `0–5s`: Screen recording of LandedLedger's sample 3-SKU shipment showing `$11.80` Factory Cost, `$44.00` Retail Price, and the sticky KPI strip.
-  - `5–18s`: Click **By Weight (kg)** allocation → pan across the interactive **Visual Cost/Profit Breakdown Bar** and expand the reconciled Cost Waterfall (`FOB + Logistics + Duty + Shrinkage`): `+$6.90 freight`, `+$2.12 duty`, `+$1.90 brokerage/shrinkage` → True Landed Cost jumps to `$22.72` (`1.93x FOB`). Stack Shopify Payments `2.9% + $0.30`, 3PL, returns, and `$14` CAC → Net Profit flips red (`-$1.90/unit`).
-  - `18–27s`: Click **Reverse Pricing Solver**, type `25%` target net margin → click **Apply Price** → SKU and Visual Breakdown Bar turn green immediately.
+  - `5–18s`: Click **By Weight (kg)** allocation → pan across the interactive **Visual Cost/Profit Breakdown Bar** and expand the reconciled Cost Waterfall (`FOB + Logistics + Duty + Shrinkage`): `+$5.91 freight`, `+$0.36 insurance`, `+$2.09 brokerage/port`, `+$2.12 duty`, `+$0.45 shrinkage` → True Landed Cost jumps to `$22.73` (`1.93x FOB`). Stack Shopify Payments `2.9% + $0.30`, 3PL, returns, and `$14` CAC → Net Profit flips red (`-$3.19/unit`, `-7.3% net`).
+  - `18–27s`: Click **Reverse Pricing Solver**, type `25%` target net margin → required retail price `$65.48` → click **Apply Price** → SKU and Visual Breakdown Bar turn green immediately.
   - `27–35s`: End card showing `LandedLedger — Flat $0 Free / $19 Pro. Zero order-volume fees.`
 - **Core Message:** Know your true landed cost and net profit per SKU before wiring the supplier deposit.
 - **CTA:** *"Test your own PO free—no signup wall—at LandedLedger."*
@@ -25,8 +25,8 @@
 - **Suggested Duration:** 25–30 seconds.
 - **Opening Hook (0–3s):** *"Can your Shopify margins survive a 25% tariff hike—or will your bestseller start losing money?"*
 - **Visual Direction:**
-  - `0–5s`: Tight screen capture of LandedLedger's sticky KPI strip showing all 3 SKUs green (`All Profitable`).
-  - `5–15s`: Open the **PO Comparison Sidebar**, click **Duplicate PO** to keep the baseline intact, then hit **`+25% Tariff`** (and slide Freight Multiplier to `1.4x`). Watch the top KPI strip and **Visual Cost/Profit Breakdown Bar** update instantly (`-$X,XXX vs baseline`) and highlight the affected SKU row in crimson (`At Risk`).
+  - `0–5s`: Tight screen capture of LandedLedger's sticky KPI strip at baseline: bestseller `HC-BOTTLE-32` still green (`+$2.92/unit`), `2 At Risk` (carafe & lid).
+  - `5–15s`: Open the **PO Comparison Sidebar**, click **Duplicate PO** to keep the baseline intact, then hit **`+25% Tariff`** and **`1.8× Freight`**. Watch the top KPI strip and **Visual Cost/Profit Breakdown Bar** update instantly (`-$5,366.35 vs baseline`, net `-$12,337.00`) and the bottle row flip crimson (`-$1.30/unit`, `3 At Risk`). (Avoid `1.4x` freight for this shot: the bottle lands at exactly `$0.00` net, which reads as ambiguous on screen.)
   - `15–23s`: Open the Reverse Pricing Solver on the at-risk SKU to see the exact retail price adjustment required to protect margin.
   - `23–30s`: End card: *"Stop guessing in broken spreadsheets. Stress-test your next shipment in 60 seconds."*
 - **Core Message:** Model tariff and freight shocks side-by-side before committing working capital to inventory.

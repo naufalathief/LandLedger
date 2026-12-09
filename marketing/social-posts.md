@@ -70,8 +70,8 @@ Here is a concrete math example from a 3-SKU shipment ($3,450 freight + $1,430 i
 If you divide $4,880 equally across 1,650 units, every SKU absorbs **$2.96/unit** of logistics—meaning the $1.35 lid gets massively over-costed while the heavy 1.15 kg carafe looks artificially profitable.
 
 When you allocate by **Weight (kg)** instead:
-- The heavy carafe absorbs **42.8%** of the freight invoice ($8.35/unit in logistics alone) plus 18% duty ($2.12/unit).
-- Its true landed cost jumps from **$11.80 FOB to $22.72/unit** (nearly 2x factory cost).
+- The heavy carafe absorbs **42.8%** of the freight invoice ($8.36/unit in logistics alone) plus 18% duty ($2.12/unit).
+- Its true landed cost jumps from **$11.80 FOB to $22.73/unit** incl. 2% shrinkage (nearly 2x factory cost).
 - Once you stack Shopify Payments (2.9% + $0.30), $3.75 3PL pick-and-pack, $2.50 shipping subsidy, 6% return rate, and $14 CAC, a $44 retail price actually **loses money on every sale**.
 
 I got tired of fixing broken Excel tabs for this, so I built a free browser workbench (**LandedLedger**) that lets you toggle Weight / CBM / Customs Value allocation, inspect an interactive **Visual Cost/Profit Breakdown Bar**, duplicate and compare shipments in a **PO Comparison Sidebar**, simulate +15–25% tariff shocks, and reverse-calculate the retail price needed to hit a target net margin—across **19 global currencies** (including `USD`, `EUR`, `GBP`, `IDR`, `SGD`, `MYR`, `JPY`, and more) on desktop or mobile.
