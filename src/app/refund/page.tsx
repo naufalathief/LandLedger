@@ -5,7 +5,7 @@ import { LEGAL_CONFIG } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Refund Policy",
   description:
-    "14-day refund guarantee, subscription cancellation rules, and Paddle Merchant of Record billing policy for LandedLedger.",
+    "14-day refund guarantee, subscription cancellation rules, and billing policy for LandedLedger.",
 };
 
 export default function RefundPolicyPage() {
@@ -24,14 +24,15 @@ export default function RefundPolicyPage() {
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-slate-900">
-            1. Merchant of Record (Paddle.com)
+            1. Payment Processing ({LEGAL_CONFIG.billingProviderDomain})
           </h2>
           <p>
-            Our order process is conducted by our online reseller{" "}
-            <strong>Paddle.com</strong>. Paddle.com is the Merchant of Record for
-            all paid {LEGAL_CONFIG.productName} orders. Paddle provides payment
-            processing, invoicing, global tax compliance, and processes all
-            approved refunds back to your original payment method.
+            Checkout, payment processing, and receipts for all paid{" "}
+            {LEGAL_CONFIG.productName} orders are handled by our billing
+            platform <strong>{LEGAL_CONFIG.billingProviderName}</strong> (
+            {LEGAL_CONFIG.billingProviderDomain}). All approved refunds are
+            issued through {LEGAL_CONFIG.billingProviderName} back to your
+            original payment method.
           </p>
         </section>
 
@@ -57,8 +58,8 @@ export default function RefundPolicyPage() {
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
               You may cancel your subscription at any time before your next
-              billing date via the cancellation link in your Paddle receipt /
-              billing portal or by emailing{" "}
+              billing date from your {LEGAL_CONFIG.billingProviderName} account
+              (Memberships) or by emailing{" "}
               <a
                 href={`mailto:${LEGAL_CONFIG.supportEmail}`}
                 className="text-teal-800 underline"
@@ -74,8 +75,8 @@ export default function RefundPolicyPage() {
             <li>
               If you were charged unexpectedly for a renewal or experienced a
               duplicate charge, contact us within {LEGAL_CONFIG.refundWindowDays}{" "}
-              days of the charge and we will review and issue a prompt refund via
-              Paddle.
+              days of the charge and we will review and issue a prompt refund via{" "}
+              {LEGAL_CONFIG.billingProviderName}.
             </li>
           </ul>
         </section>
@@ -96,11 +97,11 @@ export default function RefundPolicyPage() {
           </p>
           <ol className="list-decimal pl-5 space-y-1">
             <li>The email address registered to your {LEGAL_CONFIG.productName} account; and</li>
-            <li>Your Paddle order or invoice number (from your receipt email).</li>
+            <li>Your {LEGAL_CONFIG.billingProviderName} receipt or order number (from your receipt email).</li>
           </ol>
           <p>
             We respond to refund requests within <strong>2 business days</strong>.
-            Once approved, Paddle processes the refund to your original payment
+            Once approved, {LEGAL_CONFIG.billingProviderName} processes the refund to your original payment
             method (typically appearing within 5–10 business days depending on
             your bank or card issuer).
           </p>
@@ -108,17 +109,17 @@ export default function RefundPolicyPage() {
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-slate-900">
-            5. Paddle Buyer Terms &amp; Related Policies
+            5. {LEGAL_CONFIG.billingProviderName} Buyer Terms &amp; Related Policies
           </h2>
           <p>
             Refunds are also subject to{" "}
             <a
-              href={LEGAL_CONFIG.paddleBuyerTermsUrl}
+              href={LEGAL_CONFIG.billingProviderBuyerTermsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-teal-800 underline"
             >
-              Paddle&apos;s Buyer Terms
+              {LEGAL_CONFIG.billingProviderName}&apos;s Buyer Terms
             </a>
             , which protect your statutory consumer rights. See also our{" "}
             <Link href="/terms" className="text-teal-800 underline">

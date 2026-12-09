@@ -4,7 +4,7 @@ import { LEGAL_CONFIG } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Privacy Policy explaining what data LandedLedger collects, how Paddle processes payments, and your GDPR/CCPA data rights.",
+    "Privacy Policy explaining what data LandedLedger collects, how our billing platform (Whop) processes payments, and your GDPR/CCPA data rights.",
 };
 
 export default function PrivacyPage() {
@@ -49,20 +49,22 @@ export default function PrivacyPage() {
               authenticated. We do not use third-party advertising trackers.
             </li>
             <li>
-              <strong>Billing &amp; Payment Data (Paddle.com):</strong> Paid
-              transactions are processed by <strong>Paddle.com</strong> as our
-              Merchant of Record. Payment card details are handled directly by
-              Paddle under{" "}
+              <strong>Billing &amp; Payment Data ({LEGAL_CONFIG.billingProviderDomain}):</strong>{" "}
+              Paid transactions are processed by{" "}
+              <strong>{LEGAL_CONFIG.billingProviderName}</strong>, our billing
+              platform. Payment card details are handled directly by{" "}
+              {LEGAL_CONFIG.billingProviderName} under{" "}
               <a
-                href={LEGAL_CONFIG.paddlePrivacyUrl}
+                href={LEGAL_CONFIG.billingProviderPrivacyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-teal-800 underline"
               >
-                Paddle&apos;s Privacy Policy
+                {LEGAL_CONFIG.billingProviderName}&apos;s Privacy Policy
               </a>
-              . {LEGAL_CONFIG.productName} stores only your Paddle customer ID,
-              subscription ID, plan tier, and subscription status.
+              . {LEGAL_CONFIG.productName} stores only your{" "}
+              {LEGAL_CONFIG.billingProviderName} membership ID, plan tier, and
+              subscription status.
             </li>
           </ul>
         </section>
@@ -75,7 +77,7 @@ export default function PrivacyPage() {
             We use your information exclusively to operate the{" "}
             {LEGAL_CONFIG.productName} workbench, persist your saved purchase
             orders, authenticate sessions, enforce plan entitlements, process
-            subscriptions and refunds via Paddle.com, and respond to support
+            subscriptions and refunds via {LEGAL_CONFIG.billingProviderName}, and respond to support
             inquiries. We <strong>never sell or rent</strong> your supplier costs,
             SKU margins, or account data to third parties.
           </p>
@@ -111,8 +113,8 @@ export default function PrivacyPage() {
             </a>{" "}
             from your registered email address. We fulfill verified deletion
             requests within <strong>{LEGAL_CONFIG.deletionSlaDays} days</strong>{" "}
-            (subject to statutory billing records retained by Paddle as Merchant
-            of Record).
+            (subject to statutory billing records retained by our billing platform,{" "}
+            {LEGAL_CONFIG.billingProviderName}).
           </p>
         </section>
       </div>

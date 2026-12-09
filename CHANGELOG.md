@@ -4,6 +4,12 @@ Concise 3-line release log maintained by Dev Source Control (`.agents/dev/04-sou
 
 ---
 
+## 2026-12-10
+
+### Legal Pages Aligned to Whop Billing
+- **What Changed:** Replaced Paddle.com "Merchant of Record" wording on `/terms`, `/refund`, and `/privacy` with the active billing platform (Whop), sourced from new `billingProviderName`/`billingProviderDomain`/`billingProviderPrivacyUrl`/`billingProviderBuyerTermsUrl` fields in `src/lib/legal.ts`; set T-010 commit hash to `9cd1f2f` on `TASK_BOARD.md`.
+- **Area:** Legal pages, `src/lib/legal.ts`, boards.
+
 ## 2026-12-09
 
 ### [T-010] Whop Payment Pipeline Hardening & Growth/Marketing Safe Mode (`PAUSED`)

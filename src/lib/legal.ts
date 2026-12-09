@@ -10,6 +10,9 @@ export const LEGAL_CONFIG = {
   effectiveDate: "December 9, 2026",
   refundWindowDays: 14,
   deletionSlaDays: 30,
-  paddlePrivacyUrl: "https://www.paddle.com/legal/privacy",
-  paddleBuyerTermsUrl: "https://www.paddle.com/legal/invoiced-consumer-terms",
+  // Active billing / checkout platform shown on legal pages.
+  billingProviderName: "Whop",
+  billingProviderDomain: "whop.com",
+  billingProviderPrivacyUrl: "https://whop.com/privacy",
+  billingProviderBuyerTermsUrl: "https://whop.com/buyer-terms/",
 } as const;

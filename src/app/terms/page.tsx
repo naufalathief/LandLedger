@@ -84,7 +84,7 @@ export default function TermsPage() {
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-slate-900">
-            5. Subscriptions, Billing &amp; Merchant of Record (Paddle.com)
+            5. Subscriptions, Billing &amp; Payment Processing ({LEGAL_CONFIG.billingProviderDomain})
           </h2>
           <p>
             Paid subscriptions (<strong>Pro Merchant</strong> and{" "}
@@ -97,16 +97,18 @@ export default function TermsPage() {
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Merchant of Record:</strong> Our order process is conducted
-              by our online reseller <strong>Paddle.com</strong>. Paddle.com is
-              the Merchant of Record for all our paid orders. Paddle provides
-              payment processing, global sales tax/VAT compliance, invoicing, and
-              billing customer service inquiries.
+              <strong>Payment Processing:</strong> Checkout, payment
+              processing, receipts, and subscription billing for all paid
+              orders are handled by our billing platform{" "}
+              <strong>{LEGAL_CONFIG.billingProviderName}</strong> (
+              {LEGAL_CONFIG.billingProviderDomain}). Your purchase is also
+              subject to {LEGAL_CONFIG.billingProviderName}&apos;s buyer terms.
             </li>
             <li>
               <strong>Auto-Renewal &amp; Cancellation:</strong> Subscriptions
               renew automatically unless canceled before the renewal date via your
-              Paddle billing portal link or by emailing{" "}
+              {LEGAL_CONFIG.billingProviderName} account (Memberships) or by
+              emailing{" "}
               <a
                 href={`mailto:${LEGAL_CONFIG.supportEmail}`}
                 className="text-teal-800 underline"
