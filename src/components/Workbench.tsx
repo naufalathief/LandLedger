@@ -649,29 +649,29 @@ export function Workbench() {
         </div>
       )}
 
-      {/* KPI Summary Bar — Scrolls naturally on mobile, sticky & compact on md+ */}
-      <div className="md:sticky md:top-16 md:z-30 md:-mx-6 md:border-y md:border-slate-200/80 md:bg-[#FAF9F6]/95 md:px-6 md:py-2.5 md:backdrop-blur-md lg:-mx-8 lg:px-8 transition-shadow">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* KPI Summary Bar — sticky only on wide screens, where all 4 cards fit in one row */}
+      <div className="@container 2xl:sticky 2xl:top-16 2xl:z-30 2xl:-mt-2 2xl:bg-[#FAF9F6]/95 2xl:py-2 2xl:backdrop-blur-md">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 @[60rem]:grid-cols-4">
           <div
-            className={`min-w-0 overflow-hidden rounded-xl border px-3.5 py-3 shadow-xs transition-colors ${
+            className={`flex min-w-0 flex-col rounded-xl border px-4 py-3 shadow-xs transition-colors ${
               result.totalProjectedNetProfit < 0
-                ? "border-red-300 bg-red-50/90"
-                : "border-emerald-200 bg-emerald-50/70"
+                ? "border-red-300 bg-red-50"
+                : "border-emerald-200 bg-emerald-50"
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-700">
+            <div className="flex h-5 items-center justify-between gap-2">
+              <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 Projected Net Profit
               </span>
               {result.totalProjectedNetProfit < 0 && (
-                <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-800">
+                <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none text-red-800">
                   Net Loss
                 </span>
               )}
             </div>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <div className="mt-1.5 flex min-w-0 items-baseline gap-2">
               <span
-                className={`font-mono text-xl sm:text-2xl font-bold tabular-nums ${
+                className={`truncate font-mono text-2xl font-bold leading-tight tabular-nums ${
                   result.totalProjectedNetProfit >= 0
                     ? "text-emerald-700"
                     : "text-red-700"
@@ -679,15 +679,21 @@ export function Workbench() {
               >
                 {fmtMoney(result.totalProjectedNetProfit, cur)}
               </span>
-              <span className="font-mono text-xs font-semibold tabular-nums text-slate-700">
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                  result.blendedNetMarginPct >= 0
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-red-100 text-red-800"
+                }`}
+              >
                 {fmtPct(result.blendedNetMarginPct)}
               </span>
             </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums break-words">
+            <div className="mt-auto pt-1.5 text-[11px] leading-snug text-slate-600">
               After CAC &amp; all fees
               {scenarioActive && (
                 <span
-                  className={`ml-1.5 font-semibold ${
+                  className={`ml-1.5 font-semibold tabular-nums ${
                     profitDeltaVsBaseline >= 0 ? "text-emerald-700" : "text-red-700"
                   }`}
                 >
@@ -698,71 +704,88 @@ export function Workbench() {
             </div>
           </div>
 
-          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-xs">
-            <div className="truncate text-[11px] font-medium uppercase tracking-wider text-slate-500">
+          <div className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+            <div className="flex h-5 items-center truncate text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Total Landed Cost
             </div>
-            <div className="mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
+            <div className="mt-1.5 truncate font-mono text-2xl font-bold leading-tight tabular-nums text-slate-900">
               {fmtMoney(result.totalLandedCost, cur)}
             </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums break-words">
-              FOB {fmtMoney(result.totalFactoryCost, cur)} + Log{" "}
-              {fmtMoney(result.totalSharedLogisticsCost, cur)} + Duty{" "}
-              {fmtMoney(result.totalDutiesCost, cur)} + Shrink{" "}
-              {fmtMoney(result.totalShrinkageCost, cur)}
-            </div>
+            <dl className="mt-auto grid grid-cols-2 gap-x-3 pt-1.5 text-[11px] leading-snug">
+              {[
+                ["FOB", result.totalFactoryCost],
+                ["Log", result.totalSharedLogisticsCost],
+                ["Duty", result.totalDutiesCost],
+                ["Shrink", result.totalShrinkageCost],
+              ].map(([label, value]) => (
+                <div key={label as string} className="flex min-w-0 justify-between gap-1">
+                  <dt className="text-slate-500">{label}</dt>
+                  <dd className="truncate font-mono tabular-nums text-slate-700">
+                    {fmtMoney(value as number, cur)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-xs">
+          <div className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
             <div
-              className="truncate text-[11px] font-medium uppercase tracking-wider text-slate-500"
+              className="flex h-5 items-center truncate text-[11px] font-semibold uppercase tracking-wider text-slate-500"
               title="Gross margin equals (Revenue - Total Landed Cost) / Revenue. Excludes payment gateway fees, return loss, 3PL fulfillment, shipping subsidy, and CAC."
             >
               Blended Gross Margin
             </div>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-slate-900">
-                {fmtPct(result.blendedGrossMarginPct)}
-              </span>
-              <span className="font-mono text-xs text-slate-500 tabular-nums">
-                Rev {fmtMoney(result.totalProjectedRevenue, cur)}
-              </span>
+            <div className="mt-1.5 truncate font-mono text-2xl font-bold leading-tight tabular-nums text-slate-900">
+              {fmtPct(result.blendedGrossMarginPct)}
             </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-500 break-words">
-              Excludes CAC, 3PL, shipping &amp; gateway fees
+            <div className="mt-auto pt-1.5 text-[11px] leading-snug text-slate-600">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Revenue</span>
+                <span className="truncate font-mono tabular-nums text-slate-700">
+                  {fmtMoney(result.totalProjectedRevenue, cur)}
+                </span>
+              </div>
+              <div className="truncate text-slate-500">
+                Excl. CAC, 3PL, shipping &amp; gateway fees
+              </div>
             </div>
           </div>
 
           <div
-            className={`min-w-0 overflow-hidden rounded-xl border px-3.5 py-3 shadow-xs transition-colors ${
+            className={`flex min-w-0 flex-col rounded-xl border px-4 py-3 shadow-xs transition-colors ${
               result.unprofitableSkuCount > 0
-                ? "border-red-200 bg-red-50/75"
-                : "border-emerald-200 bg-emerald-50/60"
+                ? "border-red-200 bg-red-50"
+                : "border-emerald-200 bg-emerald-50"
             }`}
           >
-            <div className="truncate text-[11px] font-medium uppercase tracking-wider text-slate-600">
+            <div className="flex h-5 items-center truncate text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               SKU Profitability Health
             </div>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <div className="mt-1.5 flex min-w-0 items-baseline gap-2">
               <span
-                className={`font-mono text-xl sm:text-2xl font-bold tabular-nums ${
+                className={`truncate font-mono text-2xl font-bold leading-tight tabular-nums ${
                   result.unprofitableSkuCount > 0
                     ? "text-red-800"
                     : "text-emerald-800"
                 }`}
               >
                 {result.unprofitableSkuCount > 0
-                  ? `${result.unprofitableSkuCount} At Risk`
+                  ? `${result.unprofitableSkuCount}/${result.skus.length} At Risk`
                   : "All Profitable"}
               </span>
-              <span className="text-xs text-slate-600 tabular-nums">
-                ({result.totalUnits.toLocaleString()} units)
-              </span>
             </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-700 break-words">
-              {result.unprofitableSkuCount > 0
-                ? "Expand flagged SKUs for Reverse Pricing"
-                : `All ${result.skus.length} SKUs clear positive net profit`}
+            <div className="mt-auto pt-1.5 text-[11px] leading-snug text-slate-600">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Units in PO</span>
+                <span className="font-mono tabular-nums text-slate-700">
+                  {result.totalUnits.toLocaleString()}
+                </span>
+              </div>
+              <div className="truncate text-slate-700">
+                {result.unprofitableSkuCount > 0
+                  ? "Open Solver on flagged SKUs to reprice"
+                  : `All ${result.skus.length} SKUs clear positive net profit`}
+              </div>
             </div>
           </div>
         </div>
@@ -1174,7 +1197,7 @@ export function Workbench() {
       </section>
 
       {/* Multi-SKU Ledger Table & Per-SKU Reverse Pricing */}
-      <section className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+      <section className="@container rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900">
@@ -1222,23 +1245,28 @@ export function Workbench() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse text-left text-xs">
+        <div className="overflow-x-auto lg:overflow-x-visible">
+          <table className="w-full min-w-[760px] lg:min-w-0 border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-                <th className="px-4 py-3">SKU &amp; Product</th>
-                <th className="px-2 py-3 text-right">Qty</th>
-                <th className="px-2 py-3 text-right">Factory ({curSym})</th>
-                <th className="px-2 py-3 text-right">Wt (kg)</th>
-                <th className="px-2 py-3 text-right">CBM</th>
-                <th className="px-2 py-3 text-right">Duty %</th>
-                <th className="px-3 py-3 text-right bg-teal-50/50 text-teal-900">
+              <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-600 [&>th]:whitespace-nowrap">
+                <th className="pl-4 pr-2 py-2.5">SKU &amp; Product</th>
+                <th className="px-1.5 py-2.5 text-right">Qty</th>
+                <th className="px-1.5 py-2.5 text-right">Factory</th>
+                <th className="px-1.5 py-2.5 text-right" title="Unit weight (kg) and unit volume (CBM)">
+                  Kg / CBM
+                </th>
+                <th className="px-1.5 py-2.5 text-right">Duty</th>
+                <th className="px-2 py-2.5 text-right bg-teal-50/50 text-teal-900">
                   True Landed
                 </th>
-                <th className="px-2 py-3 text-right">Retail ({curSym})</th>
-                <th className="px-3 py-3 text-right">Net Profit / Unit</th>
-                <th className="px-3 py-3 text-right">BE ROAS</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-1.5 py-2.5 text-right">Retail ({curSym})</th>
+                <th className="px-2 py-2.5 text-right" title="Net profit per unit after CAC and all fees">
+                  Net / Unit
+                </th>
+                <th className="px-2 py-2.5 text-right" title="Break-even ROAS">BE ROAS</th>
+                <th className="pl-1.5 pr-4 py-2.5 text-right">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -1324,25 +1352,26 @@ function FragmentRow({
   return (
     <>
       <tr className={calc.isUnprofitable ? "bg-red-50/40" : "hover:bg-slate-50/60"}>
-        <td className="px-4 py-3">
-          <div className="space-y-1">
+        <td className="pl-4 pr-2 py-2.5 align-middle">
+          <div className="min-w-0 space-y-1">
             <input
               aria-label={`SKU code for ${item.name}`}
               type="text"
               value={item.sku}
               onChange={(e) => onChange({ sku: e.target.value })}
-              className="w-32 rounded border border-slate-200 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900"
+              className="w-full min-w-[5.5rem] max-w-[10rem] rounded border border-slate-200 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900"
             />
             <input
               aria-label={`Product name for ${item.sku}`}
               type="text"
               value={item.name}
+              title={item.name}
               onChange={(e) => onChange({ name: e.target.value })}
-              className="block w-48 rounded border border-transparent bg-transparent px-1 py-0.5 text-xs text-slate-700 hover:border-slate-200 focus:border-slate-300 focus:bg-white"
+              className="block w-full min-w-[5.5rem] max-w-[12rem] truncate rounded border border-transparent bg-transparent px-1 py-0.5 text-[11px] text-slate-600 hover:border-slate-200 focus:border-slate-300 focus:bg-white"
             />
           </div>
         </td>
-        <td className="px-2 py-3 text-right">
+        <td className="px-1.5 py-2.5 text-right">
           <input
             aria-label={`Quantity for ${item.sku}`}
             type="number"
@@ -1351,12 +1380,12 @@ function FragmentRow({
             onChange={(e) =>
               onChange({ quantity: Math.max(1, parseInt(e.target.value, 10) || 1) })
             }
-            className="w-20 rounded border border-slate-200 px-2 py-1 text-right font-mono tabular-nums"
+            className="w-16 rounded border border-slate-200 px-1.5 py-1 text-right font-mono tabular-nums"
           />
         </td>
-        <td className="px-2 py-3 text-right">
+        <td className="px-1.5 py-2.5 text-right">
           <div className="relative inline-flex items-center">
-            <span className="pointer-events-none absolute left-2 select-none font-mono text-[11px] text-slate-400">
+            <span className="pointer-events-none absolute left-1.5 select-none font-mono text-[10px] text-slate-400">
               {getCurrencySymbol(currency)}
             </span>
             <input
@@ -1368,37 +1397,47 @@ function FragmentRow({
               onChange={(e) =>
                 onChange({ factoryUnitCost: Math.max(0, Number(e.target.value) || 0) })
               }
-              className="w-24 rounded border border-slate-200 bg-white pl-6 pr-2 py-1 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
+              className="w-20 rounded border border-slate-200 bg-white pl-5 pr-1.5 py-1 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
             />
           </div>
         </td>
-        <td className="px-2 py-3 text-right">
-          <input
-            aria-label={`Unit weight kg for ${item.sku}`}
-            type="number"
-            min={0}
-            step="0.01"
-            value={item.unitWeightKg}
-            onChange={(e) =>
-              onChange({ unitWeightKg: Math.max(0, Number(e.target.value) || 0) })
-            }
-            className="w-16 rounded border border-slate-200 bg-white px-2 py-1 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
-          />
+        <td className="px-1.5 py-2.5 text-right">
+          <div className="inline-flex flex-col items-end gap-1">
+            <div className="relative inline-flex items-center">
+              <input
+                aria-label={`Unit weight kg for ${item.sku}`}
+                type="number"
+                min={0}
+                step="0.01"
+                value={item.unitWeightKg}
+                onChange={(e) =>
+                  onChange({ unitWeightKg: Math.max(0, Number(e.target.value) || 0) })
+                }
+                className="w-[5.75rem] rounded border border-slate-200 bg-white pl-1.5 pr-6 py-0.5 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
+              />
+              <span className="pointer-events-none absolute right-1.5 select-none font-mono text-[9px] text-slate-400">
+                kg
+              </span>
+            </div>
+            <div className="relative inline-flex items-center">
+              <input
+                aria-label={`Unit volume CBM for ${item.sku}`}
+                type="number"
+                min={0}
+                step="0.0001"
+                value={item.unitVolumeCbm}
+                onChange={(e) =>
+                  onChange({ unitVolumeCbm: Math.max(0, Number(e.target.value) || 0) })
+                }
+                className="w-[5.75rem] rounded border border-slate-200 bg-white pl-1.5 pr-6 py-0.5 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
+              />
+              <span className="pointer-events-none absolute right-1.5 select-none font-mono text-[9px] text-slate-400">
+                m³
+              </span>
+            </div>
+          </div>
         </td>
-        <td className="px-2 py-3 text-right">
-          <input
-            aria-label={`Unit volume CBM for ${item.sku}`}
-            type="number"
-            min={0}
-            step="0.0001"
-            value={item.unitVolumeCbm}
-            onChange={(e) =>
-              onChange({ unitVolumeCbm: Math.max(0, Number(e.target.value) || 0) })
-            }
-            className="w-20 rounded border border-slate-200 bg-white px-2 py-1 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
-          />
-        </td>
-        <td className="px-2 py-3 text-right">
+        <td className="px-1.5 py-2.5 text-right">
           <div className="relative inline-flex items-center">
             <input
               aria-label={`Duty rate percent for ${item.sku}`}
@@ -1409,24 +1448,27 @@ function FragmentRow({
               onChange={(e) =>
                 onChange({ dutyRatePct: Math.max(0, Number(e.target.value) || 0) })
               }
-              className="w-20 rounded border border-slate-200 bg-white pl-2 pr-6 py-1 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
+              className="w-[4.5rem] rounded border border-slate-200 bg-white pl-1.5 pr-5 py-1 text-right font-mono tabular-nums focus:border-teal-600 transition-colors"
             />
-            <span className="pointer-events-none absolute right-2 select-none font-mono text-[11px] text-slate-400">
+            <span className="pointer-events-none absolute right-1.5 select-none font-mono text-[10px] text-slate-400">
               %
             </span>
           </div>
         </td>
-        <td className="px-3 py-3 text-right bg-teal-50/40">
+        <td className="whitespace-nowrap px-2 py-2.5 text-right bg-teal-50/40">
           <div className="font-mono text-sm font-bold tabular-nums text-teal-900">
             {fmtMoney(calc.trueLandedCostPerUnit, currency)}
           </div>
-          <div className="text-[11px] font-mono text-slate-500 tabular-nums">
-            {calc.landedMultiplier.toFixed(2)}x FOB · {calc.allocationSharePct.toFixed(1)}% share
+          <div
+            className="text-[10px] font-mono text-slate-500 tabular-nums"
+            title={`${calc.landedMultiplier.toFixed(2)}x FOB · ${calc.allocationSharePct.toFixed(1)}% of shared logistics`}
+          >
+            {calc.landedMultiplier.toFixed(2)}x · {calc.allocationSharePct.toFixed(1)}%
           </div>
         </td>
-        <td className="px-2 py-3 text-right">
+        <td className="px-1.5 py-2.5 text-right">
           <div className="relative inline-flex items-center">
-            <span className="pointer-events-none absolute left-2 select-none font-mono text-[11px] text-slate-400">
+            <span className="pointer-events-none absolute left-1.5 select-none font-mono text-[10px] text-slate-400">
               {getCurrencySymbol(currency)}
             </span>
             <input
@@ -1438,11 +1480,11 @@ function FragmentRow({
               onChange={(e) =>
                 onChange({ retailPrice: Math.max(0, Number(e.target.value) || 0) })
               }
-              className="w-24 rounded border border-slate-300 bg-white pl-6 pr-2 py-1 text-right font-mono font-semibold tabular-nums text-slate-900 focus:border-teal-600 transition-colors"
+              className="w-20 rounded border border-slate-300 bg-white pl-5 pr-1.5 py-1 text-right font-mono font-semibold tabular-nums text-slate-900 focus:border-teal-600 transition-colors"
             />
           </div>
         </td>
-        <td className="px-3 py-3 text-right">
+        <td className="whitespace-nowrap px-2 py-2.5 text-right">
           <div
             className={`font-mono text-sm font-bold tabular-nums ${
               calc.isUnprofitable ? "text-red-700" : "text-emerald-700"
@@ -1450,27 +1492,28 @@ function FragmentRow({
           >
             {fmtMoney(calc.netProfitPerUnit, currency)}
           </div>
-          <div className="text-[11px] font-mono tabular-nums text-slate-600">
+          <div className="text-[10px] font-mono tabular-nums text-slate-600">
             {fmtPct(calc.netMarginPct)} net
           </div>
         </td>
-        <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-slate-800">
+        <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono font-semibold tabular-nums text-slate-800">
           {calc.breakEvenRoas !== null ? `${calc.breakEvenRoas.toFixed(2)}x` : "N/A"}
         </td>
-        <td className="px-4 py-3 text-right">
-          <div className="inline-flex items-center gap-1.5">
+        <td className="pl-1.5 pr-4 py-2.5 text-right">
+          <div className="inline-flex items-center gap-1">
             <button
               type="button"
               onClick={onToggleExpand}
               aria-expanded={isExpanded}
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
+              title="Waterfall & Price Solver"
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-1 text-[11px] font-semibold transition-colors ${
                 isExpanded
                   ? "border-teal-700 bg-teal-50 text-teal-900"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
               <Calculator className="h-3 w-3 text-teal-700" aria-hidden="true" />
-              Solver
+              <span className="sr-only @[60rem]:not-sr-only">Solver</span>
               <ChevronDown
                 className={`h-3 w-3 transition-transform duration-200 ${
                   isExpanded ? "rotate-180" : ""
@@ -1492,7 +1535,7 @@ function FragmentRow({
 
       {isExpanded && (
         <tr className="bg-slate-50/90">
-          <td colSpan={11} className="px-5 py-4">
+          <td colSpan={10} className="px-5 py-4">
             <div className="animate-drawer-reveal grid grid-cols-1 gap-5 lg:grid-cols-2">
               {/* Cost Waterfall — Full Line-by-Line Reconciliation */}
               <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-4">
